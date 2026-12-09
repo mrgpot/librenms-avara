@@ -12,21 +12,37 @@ foreach (\SnmpQuery::numeric()->walk('.1.3.6.1.4.1.20138.253.100.2.1')->values()
 
 foreach ($eth_cols as $idx => $row) {
     $ifIndex = 1000 + $idx;
-    $name = (string) ($row[2] ?? "eth{$idx}");
-    $admin = ((int) ($row[3] ?? 1) === 1) ? 'up' : 'down';
-    $oper = ((int) ($row[4] ?? 2) === 1) ? 'up' : 'down';
-    $speed_mbps = (int) ($row[8] ?? 0);
-    $mac = isset($row[12]) ? strtolower(preg_replace('/[^0-9a-fA-F]/', '', (string) $row[12])) : '';
+    $name = "eth{$idx}";
+    $admin = ((int) ($row[2] ?? 1) === 1) ? 'up' : 'down';
+    $oper = ((int) ($row[12] ?? 2) === 1) ? 'up' : 'down';
+
+    // ifEthSpeedStatus (.14): 1 = 100Mbps, 3 = 1000Mbps, 2 = 10Mbps/Down, 0 = Down
+    $speedCode = (int) ($row[14] ?? 0);
+    $speed_mbps = match ($speedCode) {
+        3 => 1000,
+        1 => 100,
+        2 => ($oper === 'up' ? 10 : 0),
+        default => 0,
+    };
+
+    $duplex = match ((int) ($row[15] ?? 0)) {
+        1 => 'fullDuplex',
+        2 => 'halfDuplex',
+        default => 'unknown',
+    };
+
+    $media = ($idx >= 9) ? '100/1000 SFP' : '10/100 Copper';
 
     $port_stats[$ifIndex] = [
         'ifName' => $name,
         'ifDescr' => $name,
+        'ifAlias' => $media,
         'ifType' => 'ethernetCsmacd',
         'ifAdminStatus' => $admin,
         'ifOperStatus' => $oper,
         'ifSpeed' => $speed_mbps * 1000000,
         'ifHighSpeed' => $speed_mbps,
-        'ifPhysAddress' => $mac,
+        'ifDuplex' => $duplex,
         'ifOutUcastPkts' => (int) ($row[16] ?? 0),
         'ifInUcastPkts' => (int) ($row[17] ?? 0),
         'ifInErrors' => (int) ($row[18] ?? 0),
@@ -34,7 +50,7 @@ foreach ($eth_cols as $idx => $row) {
     ];
 }
 
-// 2. WAN ports: 1.3.6.1.4.1.20138.20.50.8.2.1 (ifIndex 2001..2003)
+// 2. WAN interfaces: 1.3.6.1.4.1.20138.20.50.8.2.1 (ifIndex 2001..2006)
 $wan_cols = [];
 foreach (\SnmpQuery::numeric()->walk('.1.3.6.1.4.1.20138.20.50.8.2.1')->values() as $oid_key => $val) {
     if (preg_match('/20138\.20\.50\.8\.2\.1\.(\d+)\.(\d+)$/', (string) $oid_key, $m)) {
@@ -43,15 +59,44 @@ foreach (\SnmpQuery::numeric()->walk('.1.3.6.1.4.1.20138.20.50.8.2.1')->values()
 }
 
 foreach ($wan_cols as $idx => $row) {
+    $wanName = trim((string) ($row[4] ?? ''));
+    $adminState = (int) ($row[2] ?? 2);
+
+    // Skip unconfigured WAN slots ("none" and disabled)
+    if (($wanName === '' || strtolower($wanName) === 'none') && $adminState !== 1) {
+        continue;
+    }
+
     $ifIndex = 2000 + $idx;
-    $name = (string) ($row[3] ?? "wan{$idx}");
-    $enabled = ((int) ($row[4] ?? 2) === 1);
+    $label = ($wanName !== '' && strtolower($wanName) !== 'none') ? "wan{$idx} ({$wanName})" : "wan{$idx}";
+    $admin = ($adminState === 1) ? 'up' : 'down';
+    $oper = ((int) ($row[20] ?? 2) === 1) ? 'up' : 'down';
+    $mtu = (int) ($row[13] ?? 1500);
+    $mac = isset($row[28]) ? strtolower(preg_replace('/[^0-9a-fA-F]/', '', (string) $row[28])) : '';
+
+    $aliasParts = [];
+    $selector = trim((string) ($row[5] ?? ''));
+    if ($selector !== '' && strtolower($selector) !== 'none') {
+        $aliasParts[] = $selector;
+    }
+    $ip = trim((string) ($row[23] ?? ''));
+    if ($ip !== '' && $ip !== '0.0.0.0') {
+        $aliasParts[] = "IP: {$ip}";
+    }
+    $ka = trim((string) ($row[29] ?? ''));
+    if ($ka !== '') {
+        $aliasParts[] = "KA: {$ka}";
+    }
+
     $port_stats[$ifIndex] = [
-        'ifName' => $name,
-        'ifDescr' => $name,
+        'ifName' => $label,
+        'ifDescr' => $label,
+        'ifAlias' => implode(' | ', $aliasParts),
         'ifType' => 'propPointToPointSerial',
-        'ifAdminStatus' => $enabled ? 'up' : 'down',
-        'ifOperStatus' => $enabled ? 'up' : 'down',
+        'ifAdminStatus' => $admin,
+        'ifOperStatus' => $oper,
+        'ifMtu' => $mtu,
+        'ifPhysAddress' => $mac,
         'ifOutUcastPkts' => (int) ($row[31] ?? 0),
         'ifInUcastPkts' => (int) ($row[32] ?? 0),
         'ifInErrors' => (int) ($row[33] ?? 0),
@@ -69,11 +114,24 @@ foreach (\SnmpQuery::numeric()->walk('.1.3.6.1.4.1.20138.20.50.5.2.1')->values()
 
 foreach ($wwan_cols as $idx => $row) {
     $ifIndex = 3000 + $idx;
-    $name = (string) ($row[3] ?? "wwan{$idx}");
-    $oper = ((int) ($row[6] ?? 2) === 1) ? 'up' : 'down';
+    $name = "wwan{$idx}";
+    $oper = ((int) ($row[13] ?? 2) === 1) ? 'up' : 'down';
+
+    $aliasParts = [];
+    if (!empty($row[21])) {
+        $aliasParts[] = trim((string) $row[21]);
+    }
+    if (!empty($row[45])) {
+        $aliasParts[] = trim((string) $row[45]);
+    }
+    if (!empty($row[28])) {
+        $aliasParts[] = 'Cell ' . trim((string) $row[28]);
+    }
+
     $port_stats[$ifIndex] = [
         'ifName' => $name,
         'ifDescr' => $name,
+        'ifAlias' => implode(' | ', $aliasParts),
         'ifType' => 'wwanPP2',
         'ifAdminStatus' => 'up',
         'ifOperStatus' => $oper,
