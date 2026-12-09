@@ -4,7 +4,7 @@
 *.log
 *.tmp
 secrets/
-data/
+/data/
 rrd/
 mysql/
 config/
@@ -13,3 +13,5 @@ config/
 *credentials*
 *password*
 *snmpwalk*
+
+librenms-docker/
