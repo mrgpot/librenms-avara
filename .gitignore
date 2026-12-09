@@ -1,0 +1,15 @@
+﻿.env
+.env.*
+!.env.example
+*.log
+*.tmp
+secrets/
+data/
+rrd/
+mysql/
+config/
+*.pem
+*.key
+*credentials*
+*password*
+*snmpwalk*
