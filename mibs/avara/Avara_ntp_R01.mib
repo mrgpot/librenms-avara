@@ -1,0 +1,74 @@
+
+-- ***********************************************************
+-- * Copyright (C) 2018 Avara Technologies Pty. Ltd.
+-- * All Rights Reserved
+-- *
+-- * File Name          : Avara_ntp_R01.mib
+-- * Release            : R01
+-- * Description        : Definition of ntp related objects for Avara
+-- * mibVersion         : "201802051200Z"
+-- * Last Edited By     : AD
+-- * Last Edited Date   : 2018-02-05
+-- * Note:
+-- *
+-- ***********************************************************
+
+AVARA-NTP-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+	IpAddress
+		FROM RFC1155-SMI
+	OBJECT-TYPE
+		FROM RFC-1212
+	ntp
+		FROM AVARA-MGMT-MIB;
+
+
+-- 
+-- ntpserver
+-- 
+
+ntpServerTable  OBJECT-TYPE
+	SYNTAX SEQUENCE OF NtpServerEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		"The configuration of each ntp server."
+	::= { ntp 1 }
+
+ntpServerEntry  OBJECT-TYPE
+	SYNTAX 	NtpServerEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		"A row in the ntp server table."
+	INDEX { ntpServerIndex }
+	::= { ntpServerTable 1 }
+
+NtpServerEntry ::= SEQUENCE {
+	ntpServerIndex
+		INTEGER,
+	ntpServerIpAddr
+		IpAddress
+}
+
+ntpServerIndex  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The index of the ntp server."
+	::= { ntpServerEntry 1 }
+
+ntpServerIpAddr  OBJECT-TYPE
+	SYNTAX     IpAddress
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The IP Address of the ntp server."
+	::= { ntpServerEntry 2 }
+END
+
+
+-- This MIB was created using NuDesign Technologies' Visual MIBuilder (Ver 5.1).
+

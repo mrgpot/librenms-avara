@@ -1,0 +1,53 @@
+
+-- ***********************************************************
+-- * Copyright (C) 2018-2020 Avara Technologies Pty. Ltd.
+-- * All Rights Reserved
+-- *
+-- * File Name          : Avara_Mgmt_R05.mib
+-- * Description        : Definition of OIDs for Avara Mmgmt
+-- * mibVersion         : "201907161200Z"
+-- * Last Edited By     : AD
+-- * Last Edited Date   : 2019-07-16
+-- *
+-- * Note:
+-- *
+-- *     Added OID for slotManagement
+-- *     Added OID for xcon
+-- *     Added OID for interfaces
+-- *     DRAFT, For Comment
+-- ***********************************************************
+
+AVARA-MGMT-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+	avaraMgmt
+		FROM AVARA-MIB;
+
+
+-- 
+-- avara.avaraMgmt.q1Agent, root oid for q1Agent mib
+-- all the q1 objects will be defined under this OID
+-- 
+
+q1Gateway            OBJECT IDENTIFIER ::= { avaraMgmt 1 }
+
+ntp                  OBJECT IDENTIFIER ::= { avaraMgmt 10 }
+
+syslog               OBJECT IDENTIFIER ::= { avaraMgmt 20 }
+
+radius               OBJECT IDENTIFIER ::= { avaraMgmt 30 }
+
+switch               OBJECT IDENTIFIER ::= { avaraMgmt 40 }
+
+interface            OBJECT IDENTIFIER ::= { avaraMgmt 50 }
+
+xcon                 OBJECT IDENTIFIER ::= { avaraMgmt 60 }
+
+mpls                 OBJECT IDENTIFIER ::= { avaraMgmt 70 }
+
+slotManagement       OBJECT IDENTIFIER ::= { avaraMgmt 80 }
+END
+
+
+-- This MIB was created using NuDesign Technologies' Visual MIBuilder (Ver 5.1).
+

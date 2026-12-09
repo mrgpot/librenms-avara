@@ -1,0 +1,14 @@
+os: avara
+text: 'Avara Technologies'
+type: wireless
+group: avara
+mib_dir: avara
+over:
+    - { graph: device_bits, text: 'Device Traffic' }
+discovery:
+    -
+        sysObjectID:
+            - .1.3.6.1.4.1.20138.
+    -
+        sysDescr:
+            - OAP800

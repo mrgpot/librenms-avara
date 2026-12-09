@@ -1,0 +1,74 @@
+
+-- ***********************************************************
+-- * Copyright (C) 2018 Avara Technologies Pty. Ltd.
+-- * All Rights Reserved
+-- *
+-- * File Name          : Avara_syslog_R01.mib
+-- * Release            : R01
+-- * Description        : Definition of syslog related objects OIDs for Avara
+-- * mibVersion         : "201802051200Z"
+-- * Last Edited By     : AD
+-- * Last Edited Date   : 2018-02-05
+-- * Note:
+-- *
+-- ***********************************************************
+
+AVARA-SYSLOG-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+	IpAddress
+		FROM RFC1155-SMI
+	OBJECT-TYPE
+		FROM RFC-1212
+	syslog
+		FROM AVARA-MGMT-MIB;
+
+
+-- 
+-- syslogserver
+-- 
+
+syslogServerTable  OBJECT-TYPE
+	SYNTAX SEQUENCE OF SyslogServerEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		"The configuration of each syslog server."
+	::= { syslog 1 }
+
+syslogServerEntry  OBJECT-TYPE
+	SYNTAX 	SyslogServerEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		"A row in the syslog server table."
+	INDEX { syslogServerIndex }
+	::= { syslogServerTable 1 }
+
+SyslogServerEntry ::= SEQUENCE {
+	syslogServerIndex
+		INTEGER,
+	syslogServerIpAddr
+		IpAddress
+}
+
+syslogServerIndex  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The index of the syslog server."
+	::= { syslogServerEntry 1 }
+
+syslogServerIpAddr  OBJECT-TYPE
+	SYNTAX     IpAddress
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The IP Address of the syslog server."
+	::= { syslogServerEntry 2 }
+END
+
+
+-- This MIB was created using NuDesign Technologies' Visual MIBuilder (Ver 5.1).
+

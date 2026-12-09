@@ -1,0 +1,96 @@
+
+-- ***********************************************************
+-- * Copyright (C) 2018 Avara Technologies Pty. Ltd.
+-- * All Rights Reserved
+-- *
+-- * File Name          : Avara_redius_R01.mib
+-- * Release            : R01
+-- * Description        : Definition of radius related objects for Avara
+-- * mibVersion         : "201802051200Z"
+-- * Last Edited By     : AD
+-- * Last Edited Date   : 2018-02-05
+-- * Note:
+-- *
+-- ***********************************************************
+
+AVARA-RADIUS-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+	IpAddress
+		FROM RFC1155-SMI
+	OBJECT-TYPE
+		FROM RFC-1212
+	DisplayString
+		FROM RFC1213-MIB
+	radius
+		FROM AVARA-MGMT-MIB;
+
+
+-- 
+-- radiusserver
+-- 
+
+radiusServerTable  OBJECT-TYPE
+	SYNTAX SEQUENCE OF RadiusServerEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		"The configuration of each radius server."
+	::= { radius 1 }
+
+radiusServerEntry  OBJECT-TYPE
+	SYNTAX 	RadiusServerEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		"A row in the radius server table."
+	INDEX { radiusServerIndex }
+	::= { radiusServerTable 1 }
+
+RadiusServerEntry ::= SEQUENCE {
+	radiusServerIndex
+		INTEGER,
+	radiusServerIpAddr
+		IpAddress,
+	radiusServerSecret
+		DisplayString,
+	radiusServerStatus
+		DisplayString
+}
+
+radiusServerIndex  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The index of the radius server."
+	::= { radiusServerEntry 1 }
+
+radiusServerIpAddr  OBJECT-TYPE
+	SYNTAX     IpAddress
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The IP Address of the radius server."
+	::= { radiusServerEntry 2 }
+
+radiusServerSecret  OBJECT-TYPE
+	SYNTAX     DisplayString
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The secret string of the radius server."
+	::= { radiusServerEntry 3 }
+
+radiusServerStatus  OBJECT-TYPE
+	SYNTAX     DisplayString
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The status of the radius server."
+	::= { radiusServerEntry 4 }
+END
+
+
+-- This MIB was created using NuDesign Technologies' Visual MIBuilder (Ver 5.1).
+

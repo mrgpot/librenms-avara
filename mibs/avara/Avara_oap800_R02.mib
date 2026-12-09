@@ -1,0 +1,722 @@
+
+-- ***********************************************************
+-- * Copyright (C) 2021 Avara Technologies Pty. Ltd.
+-- * All Rights Reserved
+-- *
+-- * File Name          : Avara_oap800_R02.mib
+-- * Description        : Definition of OIDs for OAP800 product
+-- * mibVersion         : "202101281700Z"
+-- * Last Edited By     : AD
+-- * Last Edited Date   : 2021/01/28
+-- *
+-- * Note:  Contains some zero ENUM values for historical reasons,
+-- *        this is OK in SMIv2 but not strictly correct in SMIv1
+-- *        Updated webAccess options on 28/January/2021
+-- *
+-- ***********************************************************
+
+OAP800-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+	IpAddress
+		FROM RFC1155-SMI
+	OBJECT-TYPE
+		FROM RFC-1212
+	DisplayString
+		FROM RFC1213-MIB
+	avara
+		FROM AVARA-MIB;
+
+
+-- 
+-- The "avara.oap800" object
+-- 
+
+oap800               OBJECT IDENTIFIER ::= { avara 253 }
+
+-- 
+-- system
+-- 
+
+system               OBJECT IDENTIFIER ::= { oap800 10 }
+
+loginTimeout  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"This field defines the time in seconds that a
+		user will be allowed to be logged in without
+		activity. When this period expires, the user
+		will automatically be logged out and any unsaved
+		edits discarded."
+	::= { system 2 }
+
+autoConf  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		force (1),
+		idle (2)
+	}
+	ACCESS     read-write
+	STATUS     mandatory
+	DESCRIPTION 
+		"When any set operation is performed on this field,
+		the unit will initiate a new auto config cycle if
+		this feature has been enabled."
+	::= { system 4 }
+
+telnetAccess  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		enabled (1),
+		disabled (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { system 6 }
+
+webAccess  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		http (1),
+		disabled (2),
+		https (3)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { system 7 }
+
+autoProvCfg  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		enabled (1),
+		disabled (2)
+	}
+	ACCESS     read-write
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { system 8 }
+
+updateInterval  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { system 9 }
+
+oamAccess  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		enabled (1),
+		disabled (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { system 10 }
+
+cfgServer  OBJECT-TYPE
+	SYNTAX     IpAddress
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { system 11 }
+
+cfgServerBak  OBJECT-TYPE
+	SYNTAX     IpAddress
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { system 12 }
+
+assetNumber  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(0..31))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { system 13 }
+
+-- 
+-- switch
+-- 
+
+switch               OBJECT IDENTIFIER ::= { oap800 20 }
+
+switchOpMode  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		basic (1),
+		tagBased (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the mode in which the layer 2 ethernet
+		switching functionality operates. When in basic
+		mode, the unit behaves like a dumb switch and
+		does not support VLANs. When in tag_based mode,
+		the unit supports 802.1q based VLANs."
+	::= { switch 1 }
+
+switchPriorityMode  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		strict (1),
+		wrr (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the priority mode used by the layer
+		2 ethernet switching layer. When in strict mode,
+		higher priority traffic will always precede lower
+		priority traffic. Starvation of lower priority
+		traffic is possible. When in weighted round robin
+		(wrr) mode, some service is always given to lower
+		priority traffic"
+	::= { switch 2 }
+
+switchSTPMode  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		stp (1),
+		rstp (2),
+		none (3)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the Spanning Tree Protocol (STP) mode the switch is in
+		Available modes are:
+		- STP
+		- RSTP (rapid spanning tree protocol)
+		- None"
+	::= { switch 3 }
+
+switchSTPBridgePriority  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the STP bridge priority. This is used to determine the root switch during the STP negotiation"
+	::= { switch 4 }
+
+switchSTPHelloTime  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The interval between each STP hello multicast"
+	::= { switch 5 }
+
+switchSTPMaxAge  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { switch 6 }
+
+switchSTPForwardDelay  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { switch 7 }
+
+switchSTPBridgeIDextension  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { switch 8 }
+
+-- 
+-- vlan
+-- 
+
+vlan                 OBJECT IDENTIFIER ::= { oap800 30 }
+
+mgmtVlanTagID  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the 802.1q VLAN tag used by the management channel."
+	::= { vlan 1 }
+
+-- 
+-- sensor
+-- 
+
+sensor               OBJECT IDENTIFIER ::= { oap800 50 }
+
+powerStatus  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		good (1),
+		bad (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates status of the power sensors on the unit."
+	::= { sensor 1 }
+
+-- 
+-- Ethernet interfaces Table
+-- 
+
+interfaces           OBJECT IDENTIFIER ::= { oap800 100 }
+
+ifEthNumber  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Number of Electrical 10/100BASE-TX interfaces featured"
+	::= { interfaces 1 }
+
+ifEthTable  OBJECT-TYPE
+	SYNTAX SEQUENCE OF IfEthEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		"A list of interface entries. The number of entries
+		is given by the value of ifEthNumber."
+	::= { interfaces 2 }
+
+ifEthEntry  OBJECT-TYPE
+	SYNTAX 	IfEthEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		"A list of interface entries. The number of entries
+		is given by the value of ifNumber."
+	INDEX { ifEthIndex }
+	::= { ifEthTable 1 }
+
+IfEthEntry ::= SEQUENCE {
+	ifEthIndex
+		INTEGER,
+	ifEthState
+		INTEGER,
+	ifEthAutoNeg
+		INTEGER,
+	ifEthSpeed
+		INTEGER,
+	ifEthDuplex
+		INTEGER,
+	ifEthVLanTagId
+		INTEGER,
+	ifEthVLanPriority
+		INTEGER,
+	ifEthDefPriority
+		INTEGER,
+	ifEthIngress
+		INTEGER,
+	ifEthEgress
+		INTEGER,
+	ifEthEgressLimit
+		INTEGER,
+	ifEthLinkStatus
+		INTEGER,
+	ifEthAutoNegStatus
+		INTEGER,
+	ifEthSpeedStatus
+		INTEGER,
+	ifEthDuplexStatus
+		INTEGER,
+	ifEthTxCounter
+		INTEGER,
+	ifEthRxCounter
+		INTEGER,
+	ifEthRxErrCounter
+		INTEGER,
+	ifEthVlanmode
+		INTEGER,
+	ifEthSTPEnable
+		INTEGER,
+	ifEthSTPPathCost
+		INTEGER,
+	ifEthSTPLinkStatus
+		INTEGER,
+	ifEthSTPPortRole
+		INTEGER,
+	ifEthSTPRootGuard
+		INTEGER,
+	ifEthSTPTCNGuard
+		INTEGER,
+	ifEthIngressUnicastLimit
+		INTEGER,
+	ifEthIngressBroadcastLimit
+		INTEGER,
+	ifEthIngressUnknownLimit
+		INTEGER,
+	ifEthAlarmPersist
+		INTEGER
+}
+
+ifEthIndex  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The physical ethernet port number."
+	::= { ifEthEntry 1 }
+
+ifEthState  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		enabled (1),
+		disabled (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The state of this physical ethernet port."
+	::= { ifEthEntry 2 }
+
+ifEthAutoNeg  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		enabled (1),
+		disabled (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Whether or not auto negotiation is enabled on
+		this port."
+	::= { ifEthEntry 3 }
+
+ifEthSpeed  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		hundredMeg (1),
+		tenMeg (2),
+		oneGig (3)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Whether or not this port is to run at 100Mbps
+		or 10Mbps. Only applicable when auto-negotiation
+		is disabled."
+	::= { ifEthEntry 4 }
+
+ifEthDuplex  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		full (1),
+		half (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Whether or not this port is to run at full or
+		half duplex. Only applicable when auto-negotiation
+		is disabled."
+	::= { ifEthEntry 5 }
+
+ifEthVLanTagId  OBJECT-TYPE
+	SYNTAX     INTEGER (1..4095)
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Default vlan id to be assigned to this port."
+	::= { ifEthEntry 6 }
+
+ifEthVLanPriority  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		lo (1),
+		med (2),
+		hi (3),
+		mgmt (7)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Default vlan priority to be assigned to this port."
+	::= { ifEthEntry 7 }
+
+ifEthDefPriority  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		lo (1),
+		med (2),
+		hi (3),
+		mgmt (7)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Default priority to be assigned to this port."
+	::= { ifEthEntry 8 }
+
+ifEthIngress  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		del (1),
+		add (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Action to take on ingress at this port if a vid
+		is present."
+	::= { ifEthEntry 9 }
+
+ifEthEgress  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		del (1),
+		none (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"vid action to take on egress at this port."
+	::= { ifEthEntry 10 }
+
+ifEthEgressLimit  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		none (1),
+		r128K (2),
+		r256K (3),
+		r512K (4),
+		r1M (5),
+		r2M (6),
+		r4M (7),
+		r8M (8)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The rate to which the throughput it to be limited
+		to on this port."
+	::= { ifEthEntry 11 }
+
+ifEthLinkStatus  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		active (1),
+		inactive (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates status of the ethernet link on this
+		port."
+	::= { ifEthEntry 12 }
+
+ifEthAutoNegStatus  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		succeeded (1),
+		failed (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the auto-negotiation status on this port."
+	::= { ifEthEntry 13 }
+
+ifEthSpeedStatus  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		unknown (0),
+		hundredMeg (1),
+		tenMeg (2),
+		oneGig (3)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the speed at which this port is operating."
+	::= { ifEthEntry 14 }
+
+ifEthDuplexStatus  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		full (1),
+		half (2),
+		unknown (3)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the duplex status of this port."
+	::= { ifEthEntry 15 }
+
+ifEthTxCounter  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the total number of frames transmitted
+		out of this port."
+	::= { ifEthEntry 16 }
+
+ifEthRxCounter  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the total number of frames received
+		at this port."
+	::= { ifEthEntry 17 }
+
+ifEthRxErrCounter  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the total number of frames received
+		in error at this port."
+	::= { ifEthEntry 18 }
+
+ifEthVlanmode  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		access (1),
+		trunk (2),
+		filtrunk (3),
+		none (4)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the VLAN mode of this port."
+	::= { ifEthEntry 19 }
+
+ifEthSTPEnable  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		enable (1),
+		disable (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates whether or not STP is enabled on this port."
+	::= { ifEthEntry 20 }
+
+ifEthSTPPathCost  OBJECT-TYPE
+	SYNTAX     INTEGER (0..100)
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the STP Path Cost associated with this port."
+	::= { ifEthEntry 21 }
+
+ifEthSTPLinkStatus  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		disabled (0),
+		listening (1),
+		learning (2),
+		forwarding (3),
+		blocking (4)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the STP link status of this port."
+	::= { ifEthEntry 22 }
+
+ifEthSTPPortRole  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		rootPort (1),
+		designatedPort (2),
+		edgePort (3),
+		alternatePort (4),
+		none (5)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the VLAN mode of this port."
+	::= { ifEthEntry 23 }
+
+ifEthSTPRootGuard  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		enabled (1),
+		disabled (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Prevent this port from becomming an STP root port"
+	::= { ifEthEntry 24 }
+
+ifEthSTPTCNGuard  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		enabled (1),
+		disabled (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Protection against Topology Change Notices from this port having an effect on the STP network"
+	::= { ifEthEntry 25 }
+
+ifEthIngressUnicastLimit  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		none (1),
+		r128K (2),
+		r256K (3),
+		r512K (4),
+		r1M (5),
+		r2M (6),
+		r4M (7),
+		r8M (8),
+		r64K (9)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifEthEntry 26 }
+
+ifEthIngressBroadcastLimit  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		none (1),
+		r128K (2),
+		r256K (3),
+		r512K (4),
+		r1M (5),
+		r2M (6),
+		r4M (7),
+		r8M (8),
+		r64K (9)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifEthEntry 27 }
+
+ifEthIngressUnknownLimit  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		none (1),
+		r128K (2),
+		r256K (3),
+		r512K (4),
+		r1M (5),
+		r2M (6),
+		r4M (7),
+		r8M (8),
+		r64K (9)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifEthEntry 28 }
+
+ifEthAlarmPersist  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		enabled (1),
+		disabled (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifEthEntry 29 }
+END
+
+
+-- This MIB was created using NuDesign Technologies' Visual MIBuilder (Ver 5.1).
+

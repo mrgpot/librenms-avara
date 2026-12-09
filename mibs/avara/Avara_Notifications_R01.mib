@@ -1,0 +1,102 @@
+
+-- ***********************************************************
+-- * Copyright (C) 2017 Avara Technologies Pty. Ltd.
+-- * All Rights Reserved
+-- *
+-- * File Name          : Avara_Notifications_R01.mib
+-- * Release            : R01
+-- * Description        : Notification Definition of OIDs for Avara
+-- * mibVersion         : "201708011200Z"
+-- * Last Edited By     : JC/AD
+-- * Last Edited Date   : 2017-08-21
+-- * Note:
+-- *
+-- ***********************************************************
+
+AVARA-NOTIFICATIONS-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+	NOTIFICATION-TYPE, MODULE-IDENTITY
+		FROM SNMPv2-SMI
+	avara, alarmRaisingTime, alarmPhysicalSlot, 
+	alarmShelfId, alarmStrProbCause, alarmProbCause, alarmStrEventType, alarmEventType, unitLocation, unitName, unitType, alarmPortLabel, alarmStr, alarmPortId, alarmSeverity, alarmPhysicalState, alarmType, alarmSourceType, alarmId, alarmNotificationCounter, alarmHighestHistory, alarmHighestActive
+		FROM AVARA-MIB;
+
+avaraNotificationsMIB MODULE-IDENTITY
+	LAST-UPDATED "201807021200Z"
+	ORGANIZATION 
+		"Avara Technologies Pty. Ltd."
+	CONTACT-INFO 
+		""
+	DESCRIPTION 
+		"Make a V2 TrapOID which can be mapped to V1 Trap"
+::= { avara 0 }
+
+
+avaraNotification  NOTIFICATION-TYPE
+	OBJECTS { alarmHighestActive, 
+		alarmHighestHistory, 
+		alarmNotificationCounter, 
+		alarmId, 
+		alarmSourceType, 
+		alarmType, 
+		alarmPhysicalState, 
+		alarmSeverity, 
+		alarmPortId, 
+		alarmStr, 
+		alarmPortLabel, 
+		unitType, 
+		unitName, 
+		unitLocation, 
+		alarmEventType, 
+		alarmStrEventType, 
+		alarmProbCause, 
+		alarmStrProbCause, 
+		alarmShelfId, 
+		alarmPhysicalSlot, 
+		alarmRaisingTime }
+	STATUS     current
+	DESCRIPTION 
+		"avara snmp V2 agent notifies that an alarm was raised or ceased."
+
+-- 
+-- Alarm Notifications.
+-- 
+-- Manually delete this line and the SPACE before each '&' in following lines.
+-- 
+-- &FILTNAME		"critical"
+-- &ACTIONS		{ log, critical}
+-- &MATCH 		{ alarmId "$4",alarmSeverity "critical",alarmPhysicalState "on"}
+-- &MESG 		"Alarm Raised - $'5 Card, Slot $'20, Port $'9, $'18 - $'11 - $'10"    
+-- &FILTNAME		"severe"
+-- &ACTIONS		{ log, critical}
+-- &MATCH 		{ alarmId "$4",alarmSeverity "critical",alarmPhysicalState "on"}
+-- &MESG 		"Alarm Raised - $'5 Card, Slot $'20, Port $'9, $'18 - $'11 - $'10"  
+-- &FILTNAME		"major"
+-- &ACTIONS		{ log, major}
+-- &MATCH 		{ alarmId "$4",alarmSeverity "major",alarmPhysicalState "on"}
+-- &MESG 		"Alarm Raised - $'5 Card, Slot $'20, Port $'9, $'18 - $'11 - $'10"      
+-- &FILTNAME		"minor"
+-- &ACTIONS		{ log, minor}
+-- &MATCH 		{ alarmId "$4",alarmSeverity "minor",alarmPhysicalState "on"}
+-- &MESG 		"Alarm Raised - $'5 Card, Slot $'20, Port $'9, $'18 - $'11 - $'10"    
+-- &FILTNAME		"warning"
+-- &ACTIONS		{ log, warning}
+-- &MATCH 		{ alarmId "$4",alarmSeverity "warning",alarmPhysicalState "on"}
+-- &MESG 		"Alarm Raised - $'5 Card, Slot $'20, Port $'9, $'18 - $'11 - $'10"     
+-- &FILTNAME		"clear"
+-- &ACTIONS		{ log, info}
+-- &CLEARS		{"critical","severe","major","minor","warning"}
+-- &MATCH 		{ alarmId "$4",alarmSeverity "normal",alarmPhysicalState "off"}
+-- &MESG 		"Alarm Cleared - $'5 Card, Slot $'20, Port $'9, $'18 - $'11 - $'10"  
+-- &FILTNAME		"info"
+-- &ACTIONS		{ log, info}
+-- &MATCH 		{ alarmSeverity "info",alarmPhysicalState "off"}
+-- &MESG 		"$'15 - $'16" 
+
+	::= { avaraNotificationsMIB 1 }
+END
+
+
+-- This MIB was created using NuDesign Technologies' Visual MIBuilder (Ver 5.1).
+

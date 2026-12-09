@@ -1,0 +1,3969 @@
+
+-- ***********************************************************
+-- * Copyright (C) 2022 Avara Technologies Pty. Ltd.
+-- * All Rights Reserved
+-- *
+-- * File Name          : Avara_interfaces_R11.mib
+-- * Description        : Definition of OIDs for a Interfaces
+-- * Last Edited By     : AD
+-- * Last Edited Date   : 2022-04-01
+-- *
+-- * Note:
+-- *     Added counters to APN
+-- *     Added SFP tables
+-- *     Added parameters to ifGig and ifXGig
+-- *     Added ifGig and ifXGiga
+-- *     Added ifWWANMCCText to ifWWANTable
+-- *     Added gateway and netmask to ifAPNTable
+-- *     Added WWAN SNR, RSRP, RSRQ Integer types
+-- *     Keep WWAN SNR, RSRP, RSRQ String types for compatibility
+-- *     Added ifLTE
+-- *     DRAFT, For Comment
+-- *     Updated ifWWANMode definition on 29/January/2021
+-- *     Updated ifWWANMNCText to ifWWANTable on 24/June/2021
+-- *     Added external interface mib for relay, digital output,
+-- *           and digital input on 26/October/2021
+-- *     Added wan port mib on 3/December/2021
+-- *     Updated Relay Function on|off to close|open
+-- *
+-- ***********************************************************
+
+AVARA-INTERFACES-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+	IpAddress
+		FROM RFC1155-SMI
+	OBJECT-TYPE
+		FROM RFC-1212
+	TruthValue, DisplayString
+		FROM SNMPv2-TC
+	interface
+		FROM AVARA-MGMT-MIB;
+
+
+-- 
+-- Ethernet Interfaces
+-- 
+
+ifEthernet           OBJECT IDENTIFIER ::= { interface 1 }
+
+ifEthNumber  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifEthernet 1 }
+
+-- 
+-- Ethernet interfaces Table
+-- 
+
+ifEthTable  OBJECT-TYPE
+	SYNTAX SEQUENCE OF IfEthEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		"A list of interface entries. The number of entries
+		is given by the value of ifEthNumber."
+	::= { ifEthernet 2 }
+
+ifEthEntry  OBJECT-TYPE
+	SYNTAX 	IfEthEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		"A list of interface entries. The number of entries
+		is given by the value of ifNumber."
+	INDEX { ifEthPortNumber }
+	::= { ifEthTable 1 }
+
+IfEthEntry ::= SEQUENCE {
+	ifEthPortNumber
+		INTEGER,
+	ifEthState
+		INTEGER,
+	ifEthAutoNeg
+		INTEGER,
+	ifEthSpeed
+		INTEGER,
+	ifEthDuplex
+		INTEGER,
+	ifEthVLanTagId
+		INTEGER,
+	ifEthVLanPriority
+		INTEGER,
+	ifEthDefPriority
+		INTEGER,
+	ifEthIngress
+		INTEGER,
+	ifEthEgress
+		INTEGER,
+	ifEthRateLimit
+		INTEGER,
+	ifEthLinkStatus
+		INTEGER,
+	ifEthAutoNegStatus
+		INTEGER,
+	ifEthSpeedStatus
+		INTEGER,
+	ifEthDuplexStatus
+		INTEGER,
+	ifEthTxCounter
+		INTEGER,
+	ifEthRxCounter
+		INTEGER,
+	ifEthRxErrCounter
+		INTEGER,
+	ifEthVlanmode
+		INTEGER,
+	ifEthPortName
+		DisplayString,
+	ifEthDestPort
+		DisplayString
+}
+
+ifEthPortNumber  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The physical ethernet port number."
+	::= { ifEthEntry 1 }
+
+ifEthState  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		enabled (1),
+		disabled (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The state of this physical ethernet port."
+	::= { ifEthEntry 2 }
+
+ifEthAutoNeg  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		enabled (1),
+		disabled (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Whether or not auto negotiation is enabled on
+		this port."
+	::= { ifEthEntry 3 }
+
+ifEthSpeed  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		hundredMeg (1),
+		tenMeg (2),
+		oneGig (3)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Whether or not this port is to run at 100Mbps
+		or 10Mbps. Only applicable when autonegotiation
+		is disabled."
+	::= { ifEthEntry 4 }
+
+ifEthDuplex  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		full (1),
+		half (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Whether or not this port is to run at full or
+		half duplex. Only applicable when autonegotiation
+		is disabled."
+	::= { ifEthEntry 5 }
+
+ifEthVLanTagId  OBJECT-TYPE
+	SYNTAX     INTEGER (1..4095)
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Default vlan id to be assigned to this port."
+	::= { ifEthEntry 6 }
+
+ifEthVLanPriority  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		lo (1),
+		med (2),
+		hi (3)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Default vlan priority to be assigned to this port."
+	::= { ifEthEntry 7 }
+
+ifEthDefPriority  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		lo (1),
+		med (2),
+		hi (3)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Default priority to be assigned to this port."
+	::= { ifEthEntry 8 }
+
+ifEthIngress  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		del (1),
+		add (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Action to take on ingress at this port if a vid
+		is present."
+	::= { ifEthEntry 9 }
+
+ifEthEgress  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		del (1),
+		none (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"vid action to take on egress at this port."
+	::= { ifEthEntry 10 }
+
+ifEthRateLimit  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		none (1),
+		r128K (2),
+		r256K (3),
+		r512K (4),
+		r1M (5),
+		r2M (6),
+		r4M (7),
+		r8M (8)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The rate to which the throughput it to be limited
+		to on this port."
+	::= { ifEthEntry 11 }
+
+ifEthLinkStatus  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		active (1),
+		inactive (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates status of the ethernet link on this
+		port."
+	::= { ifEthEntry 12 }
+
+ifEthAutoNegStatus  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		succeded (1),
+		failed (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the autonegotiation status on this port."
+	::= { ifEthEntry 13 }
+
+ifEthSpeedStatus  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		hundredMeg (1),
+		tenMeg (2),
+		oneGig (3),
+		unknown (99)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the speed at which this port is operating."
+	::= { ifEthEntry 14 }
+
+ifEthDuplexStatus  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		full (1),
+		half (2),
+		unknown (3)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the duplex status of this port."
+	::= { ifEthEntry 15 }
+
+ifEthTxCounter  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the total number of frames transmitted
+		out of this port."
+	::= { ifEthEntry 16 }
+
+ifEthRxCounter  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the total number of frames received
+		at this port."
+	::= { ifEthEntry 17 }
+
+ifEthRxErrCounter  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the total number of frames received
+		in error at this port."
+	::= { ifEthEntry 18 }
+
+ifEthVlanmode  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		access (1),
+		trunk (2),
+		filtrunk (3),
+		none (4),
+		portBased (5)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the VLAN mode of this port."
+	::= { ifEthEntry 19 }
+
+ifEthPortName  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(1..31))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"User assigned name of the port"
+	::= { ifEthEntry 20 }
+
+ifEthDestPort  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(1..31))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"User assigned name in format eth1..n of the Destination port"
+	::= { ifEthEntry 21 }
+
+-- 
+-- Gig Ethernet Interfaces
+-- 
+
+ifGigNumber  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifEthernet 3 }
+
+-- 
+-- Gig Ethernet interfaces Table
+-- 
+
+ifGigTable  OBJECT-TYPE
+	SYNTAX SEQUENCE OF IfGigEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		"A list of interface entries. The number of entries
+		is given by the value of ifGigNumber."
+	::= { ifEthernet 4 }
+
+ifGigEntry  OBJECT-TYPE
+	SYNTAX 	IfGigEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		"A list of interface entries. The number of entries
+		is given by the value of ifGigNumber."
+	INDEX { ifGigPortNumber }
+	::= { ifGigTable 1 }
+
+IfGigEntry ::= SEQUENCE {
+	ifGigPortNumber
+		INTEGER,
+	ifGigState
+		INTEGER,
+	ifGigAutoNeg
+		INTEGER,
+	ifGigSpeed
+		INTEGER,
+	ifGigDuplex
+		INTEGER,
+	ifGigVLanTagId
+		INTEGER,
+	ifGigVLanPriority
+		INTEGER,
+	ifGigDefPriority
+		INTEGER,
+	ifGigIngress
+		INTEGER,
+	ifGigEgress
+		INTEGER,
+	ifGigRateLimit
+		INTEGER,
+	ifGigLinkStatus
+		INTEGER,
+	ifGigAutoNegStatus
+		INTEGER,
+	ifGigSpeedStatus
+		INTEGER,
+	ifGigDuplexStatus
+		INTEGER,
+	ifGigTxCounter
+		INTEGER,
+	ifGigRxCounter
+		INTEGER,
+	ifGigRxErrCounter
+		INTEGER,
+	ifGigVlanmode
+		INTEGER,
+	ifGigPortName
+		DisplayString,
+	ifGigDestPort
+		DisplayString
+}
+
+ifGigPortNumber  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The gig ethernet port number."
+	::= { ifGigEntry 1 }
+
+ifGigState  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		enabled (1),
+		disabled (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The state of this gig ethernet port."
+	::= { ifGigEntry 2 }
+
+ifGigAutoNeg  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		enabled (1),
+		disabled (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Whether or not auto negotiation is enabled on
+		this port."
+	::= { ifGigEntry 3 }
+
+ifGigSpeed  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		hundredMeg (1),
+		tenMeg (2),
+		oneGig (3)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Whether or not this port is to run at 100Mbps
+		or 10Mbps. Only applicable when autonegotiation
+		is disabled."
+	::= { ifGigEntry 4 }
+
+ifGigDuplex  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		full (1),
+		half (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Whether or not this port is to run at full or
+		half duplex. Only applicable when autonegotiation
+		is disabled."
+	::= { ifGigEntry 5 }
+
+ifGigVLanTagId  OBJECT-TYPE
+	SYNTAX     INTEGER (1..4095)
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Default vlan id to be assigned to this port."
+	::= { ifGigEntry 6 }
+
+ifGigVLanPriority  OBJECT-TYPE
+	SYNTAX     INTEGER (0..7)
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Default vlan priority to be assigned to this port."
+	::= { ifGigEntry 7 }
+
+ifGigDefPriority  OBJECT-TYPE
+	SYNTAX     INTEGER (0..7)
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Default priority to be assigned to this port."
+	::= { ifGigEntry 8 }
+
+ifGigIngress  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		del (1),
+		add (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Action to take on ingress at this port if a vid
+		is present."
+	::= { ifGigEntry 9 }
+
+ifGigEgress  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		del (1),
+		none (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"vid action to take on egress at this port."
+	::= { ifGigEntry 10 }
+
+ifGigRateLimit  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		none (1),
+		r128K (2),
+		r256K (3),
+		r512K (4),
+		r1M (5),
+		r2M (6),
+		r4M (7),
+		r8M (8)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The rate to which the throughput it to be limited
+		to on this port."
+	::= { ifGigEntry 11 }
+
+ifGigLinkStatus  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		active (1),
+		inactive (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates status of the ethernet link on this
+		port."
+	::= { ifGigEntry 12 }
+
+ifGigAutoNegStatus  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		succeded (1),
+		failed (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the autonegotiation status on this port."
+	::= { ifGigEntry 13 }
+
+ifGigSpeedStatus  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		hundredMeg (1),
+		tenMeg (2),
+		oneGig (3),
+		unknown (99)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the speed at which this port is operating."
+	::= { ifGigEntry 14 }
+
+ifGigDuplexStatus  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		full (1),
+		half (2),
+		unknown (3)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the duplex status of this port."
+	::= { ifGigEntry 15 }
+
+ifGigTxCounter  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the total number of frames transmitted
+		out of this port."
+	::= { ifGigEntry 16 }
+
+ifGigRxCounter  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the total number of frames received
+		at this port."
+	::= { ifGigEntry 17 }
+
+ifGigRxErrCounter  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the total number of frames received
+		in error at this port."
+	::= { ifGigEntry 18 }
+
+ifGigVlanmode  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		access (1),
+		trunk (2),
+		filtrunk (3),
+		none (4),
+		portBased (5)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the VLAN mode of this port."
+	::= { ifGigEntry 19 }
+
+ifGigPortName  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(1..31))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"User assigned name of the port"
+	::= { ifGigEntry 20 }
+
+ifGigDestPort  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(1..31))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"User assigned name in format gig1..n of the destination port"
+	::= { ifGigEntry 21 }
+
+-- 
+-- XGig Ethernet Interfaces
+-- 
+
+ifXGigNumber  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifEthernet 5 }
+
+-- 
+-- XGig Ethernet interfaces Table
+-- 
+
+ifXGigTable  OBJECT-TYPE
+	SYNTAX SEQUENCE OF IfXGigEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		"A list of interface entries. The number of entries
+		is given by the value of ifXGigNumber."
+	::= { ifEthernet 6 }
+
+ifXGigEntry  OBJECT-TYPE
+	SYNTAX 	IfXGigEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		"A list of interface entries. The number of entries
+		is given by the value of ifXGigNumber."
+	INDEX { ifXGigPortNumber }
+	::= { ifXGigTable 1 }
+
+IfXGigEntry ::= SEQUENCE {
+	ifXGigPortNumber
+		INTEGER,
+	ifXGigState
+		INTEGER,
+	ifXGigAutoNeg
+		INTEGER,
+	ifXGigSpeed
+		INTEGER,
+	ifXGigDuplex
+		INTEGER,
+	ifXGigVLanTagId
+		INTEGER,
+	ifXGigVLanPriority
+		INTEGER,
+	ifXGigDefPriority
+		INTEGER,
+	ifXGigIngress
+		INTEGER,
+	ifXGigEgress
+		INTEGER,
+	ifXGigRateLimit
+		INTEGER,
+	ifXGigLinkStatus
+		INTEGER,
+	ifXGigAutoNegStatus
+		INTEGER,
+	ifXGigSpeedStatus
+		INTEGER,
+	ifXGigDuplexStatus
+		INTEGER,
+	ifXGigTxCounter
+		INTEGER,
+	ifXGigRxCounter
+		INTEGER,
+	ifXGigRxErrCounter
+		INTEGER,
+	ifXGigVlanmode
+		INTEGER,
+	ifXGigPortName
+		DisplayString,
+	ifXGigDestPort
+		DisplayString
+}
+
+ifXGigPortNumber  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The xgig ethernet port number."
+	::= { ifXGigEntry 1 }
+
+ifXGigState  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		enabled (1),
+		disabled (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The state of this xgig ethernet port."
+	::= { ifXGigEntry 2 }
+
+ifXGigAutoNeg  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		enabled (1),
+		disabled (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Whether or not auto negotiation is enabled on
+		this port."
+	::= { ifXGigEntry 3 }
+
+ifXGigSpeed  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		hundredMeg (1),
+		tenMeg (2),
+		oneGig (3)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Whether or not this port is to run at 100Mbps
+		or 10Mbps. Only applicable when autonegotiation
+		is disabled."
+	::= { ifXGigEntry 4 }
+
+ifXGigDuplex  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		full (1),
+		half (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Whether or not this port is to run at full or
+		half duplex. Only applicable when autonegotiation
+		is disabled."
+	::= { ifXGigEntry 5 }
+
+ifXGigVLanTagId  OBJECT-TYPE
+	SYNTAX     INTEGER (1..4095)
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Default vlan id to be assigned to this port."
+	::= { ifXGigEntry 6 }
+
+ifXGigVLanPriority  OBJECT-TYPE
+	SYNTAX     INTEGER (0..7)
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Default vlan priority to be assigned to this port."
+	::= { ifXGigEntry 7 }
+
+ifXGigDefPriority  OBJECT-TYPE
+	SYNTAX     INTEGER (0..7)
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Default priority to be assigned to this port."
+	::= { ifXGigEntry 8 }
+
+ifXGigIngress  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		del (1),
+		add (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Action to take on ingress at this port if a vid
+		is present."
+	::= { ifXGigEntry 9 }
+
+ifXGigEgress  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		del (1),
+		none (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"vid action to take on egress at this port."
+	::= { ifXGigEntry 10 }
+
+ifXGigRateLimit  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		none (1),
+		r128K (2),
+		r256K (3),
+		r512K (4),
+		r1M (5),
+		r2M (6),
+		r4M (7),
+		r8M (8)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The rate to which the throughput it to be limited
+		to on this port."
+	::= { ifXGigEntry 11 }
+
+ifXGigLinkStatus  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		active (1),
+		inactive (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates status of the ethernet link on this
+		port."
+	::= { ifXGigEntry 12 }
+
+ifXGigAutoNegStatus  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		succeded (1),
+		failed (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the autonegotiation status on this port."
+	::= { ifXGigEntry 13 }
+
+ifXGigSpeedStatus  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		hundredMeg (1),
+		tenMeg (2),
+		oneGig (3),
+		tenGig (4),
+		unknown (99)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the speed at which this port is operating."
+	::= { ifXGigEntry 14 }
+
+ifXGigDuplexStatus  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		full (1),
+		half (2),
+		unknown (3)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the duplex status of this port."
+	::= { ifXGigEntry 15 }
+
+ifXGigTxCounter  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the total number of frames transmitted
+		out of this port."
+	::= { ifXGigEntry 16 }
+
+ifXGigRxCounter  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the total number of frames received
+		at this port."
+	::= { ifXGigEntry 17 }
+
+ifXGigRxErrCounter  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the total number of frames received
+		in error at this port."
+	::= { ifXGigEntry 18 }
+
+ifXGigVlanmode  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		access (1),
+		trunk (2),
+		filtrunk (3),
+		none (4),
+		portBased (5)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the VLAN mode of this port."
+	::= { ifXGigEntry 19 }
+
+ifXGigPortName  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(1..31))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"User assigned name of the port"
+	::= { ifXGigEntry 20 }
+
+ifXGigDestPort  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(1..31))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"User assigned name in format xgig1..n of the destination port"
+	::= { ifXGigEntry 21 }
+
+-- 
+-- E1 Interfaces
+-- 
+
+ifE1                 OBJECT IDENTIFIER ::= { interface 2 }
+
+ifE1Number  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifE1 1 }
+
+-- 
+-- E1 interfaces Table
+-- 
+
+ifE1Table  OBJECT-TYPE
+	SYNTAX SEQUENCE OF IfE1Entry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifE1 2 }
+
+ifE1Entry  OBJECT-TYPE
+	SYNTAX 	IfE1Entry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	INDEX { ifE1PortlNumber }
+	::= { ifE1Table 1 }
+
+IfE1Entry ::= SEQUENCE {
+	ifE1PortlNumber
+		INTEGER,
+	ifE1State
+		INTEGER,
+	ifE1PortName
+		DisplayString,
+	ifE1FramerMode
+		INTEGER,
+	ifE1Impedance
+		INTEGER,
+	ifE1Bit4Value
+		INTEGER,
+	ifE1Bit5Value
+		INTEGER,
+	ifE1Bit6Value
+		INTEGER,
+	ifE1DataRate
+		INTEGER,
+	ifE1LoopPartner
+		INTEGER,
+	ifE1FarEndQ1Addr
+		INTEGER,
+	ifE1FarEndIPaddr
+		IpAddress,
+	ifE1FarEndPort
+		INTEGER,
+	ifE1FarEndLoop
+		INTEGER,
+	ifE1LOS
+		INTEGER,
+	ifE1AISFromLine
+		INTEGER,
+	ifE1LoopBackStatus
+		INTEGER,
+	ifE1LoopBackTimeLeft
+		INTEGER,
+	ifE1AlarmNoFrame
+		INTEGER,
+	ifE1AlarmFarEnd
+		INTEGER,
+	ifE1AlarmNoCRCmultiFrame
+		INTEGER,
+	ifE1AlarmTS16AIS
+		INTEGER,
+	ifE1AlarmTS16LFA
+		INTEGER,
+	ifE1TS0MCBbit4Rx
+		INTEGER,
+	ifE1TS0MCBbit4Tx
+		INTEGER,
+	ifE1TS0LCBbit5Rx
+		INTEGER,
+	ifE1TS0LCBbit5Tx
+		INTEGER,
+	ifE1EFS
+		INTEGER,
+	ifE1UAS
+		INTEGER,
+	ifE1ES
+		INTEGER,
+	ifE1SES
+		INTEGER,
+	ifE1BER
+		DisplayString,
+	ifE1LinkSummary
+		INTEGER
+}
+
+ifE1PortlNumber  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"E1 port number"
+	::= { ifE1Entry 1 }
+
+ifE1State  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		enabled (1),
+		disabled (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The state of this physical fibre port."
+	::= { ifE1Entry 2 }
+
+ifE1PortName  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(1..31))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"User assigned name of the channel"
+	::= { ifE1Entry 3 }
+
+ifE1FramerMode  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		none (1),
+		pcm30 (2),
+		pcm30c (3),
+		pcm31 (4),
+		pcm31c (5)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Framed or Unframed mode."
+	::= { ifE1Entry 4 }
+
+ifE1Impedance  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		ohm120 (1),
+		ohm75 (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Impedance value of this physical E1 port."
+	::= { ifE1Entry 5 }
+
+ifE1Bit4Value  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		zero (1),
+		one (2),
+		mcb (3),
+		lbd (4)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"lbd = Loop Back Direct"
+	::= { ifE1Entry 6 }
+
+ifE1Bit5Value  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		zero (1),
+		one (2),
+		lcb (3)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"lcb = ???"
+	::= { ifE1Entry 7 }
+
+ifE1Bit6Value  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		zero (1),
+		one (2),
+		lbd (3)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"lbd = Loop Back Direct"
+	::= { ifE1Entry 8 }
+
+ifE1DataRate  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		zeroKbps (1),
+		oneKbps (2),
+		fourKbps (3),
+		eightKbps (4),
+		sixteentKbps (5)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Date Rate in kilo bits per second"
+	::= { ifE1Entry 9 }
+
+ifE1LoopPartner  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		none (1),
+		port1 (2),
+		port2 (3),
+		port3 (4),
+		port4 (5)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"write description here"
+	::= { ifE1Entry 10 }
+
+ifE1FarEndQ1Addr  OBJECT-TYPE
+	SYNTAX     INTEGER (0..4095)
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Far end Q1 Address"
+	::= { ifE1Entry 11 }
+
+ifE1FarEndIPaddr  OBJECT-TYPE
+	SYNTAX     IpAddress
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Far end IP address"
+	::= { ifE1Entry 12 }
+
+ifE1FarEndPort  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Far end port number"
+	::= { ifE1Entry 13 }
+
+ifE1FarEndLoop  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		active (1),
+		inactive (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Active means the signal read from this port was sent by this port"
+	::= { ifE1Entry 14 }
+
+ifE1LOS  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		active (1),
+		inactive (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Current Loss of Signal status."
+	::= { ifE1Entry 15 }
+
+ifE1AISFromLine  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		active (1),
+		inactive (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Active if AIS is received from the connected line."
+	::= { ifE1Entry 16 }
+
+ifE1LoopBackStatus  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		lineLoop (1),
+		none (2),
+		equipLoop (3)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Actual loop back status."
+	::= { ifE1Entry 17 }
+
+ifE1LoopBackTimeLeft  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Time in Minutes till Loopback times out.
+		Zero means no loopbacks."
+	::= { ifE1Entry 18 }
+
+ifE1AlarmNoFrame  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		active (1),
+		inactive (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"No Frame Alarm"
+	::= { ifE1Entry 19 }
+
+ifE1AlarmFarEnd  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		active (1),
+		inactive (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Far End Alarm"
+	::= { ifE1Entry 20 }
+
+ifE1AlarmNoCRCmultiFrame  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		active (1),
+		inactive (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"No CRC Multi Frame"
+	::= { ifE1Entry 21 }
+
+ifE1AlarmTS16AIS  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		active (1),
+		inactive (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Timeslot 16 AIS Alarm"
+	::= { ifE1Entry 22 }
+
+ifE1AlarmTS16LFA  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		active (1),
+		inactive (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Timeslot 16 Loss of Frame Alignment  Alarm"
+	::= { ifE1Entry 23 }
+
+ifE1TS0MCBbit4Rx  OBJECT-TYPE
+	SYNTAX     INTEGER (0..1)
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifE1Entry 24 }
+
+ifE1TS0MCBbit4Tx  OBJECT-TYPE
+	SYNTAX     INTEGER (0..1)
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifE1Entry 25 }
+
+ifE1TS0LCBbit5Rx  OBJECT-TYPE
+	SYNTAX     INTEGER (0..1)
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifE1Entry 26 }
+
+ifE1TS0LCBbit5Tx  OBJECT-TYPE
+	SYNTAX     INTEGER (0..1)
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifE1Entry 27 }
+
+ifE1EFS  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Error Free Seconds counter"
+	::= { ifE1Entry 28 }
+
+ifE1UAS  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Un Available Seconds"
+	::= { ifE1Entry 29 }
+
+ifE1ES  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Errored Seconds"
+	::= { ifE1Entry 30 }
+
+ifE1SES  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Severely Errored Seconds"
+	::= { ifE1Entry 31 }
+
+ifE1BER  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(16))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Bit Error Rate"
+	::= { ifE1Entry 32 }
+
+ifE1LinkSummary  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		linkOK (1),
+		linkFault (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"A sumary of E1 link status values, any error sets this to linkFault:
+		ifE1LOS,
+		ifE1AISFromLine,
+		ifE1LoopBackStatus,
+		ifE1AlarmNoFrame,
+		ifE1AlarmFarEnd,
+		ifE1AlarmNoCRCmultiFrame,
+		ifE1AlarmTS16AIS
+		ifE1AlarmTS16LFA,"
+	::= { ifE1Entry 33 }
+
+-- 
+-- WAN Interfaces (Ethernet Over TDM)
+-- 
+
+ifWan                OBJECT IDENTIFIER ::= { interface 3 }
+
+ifWanNumber  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifWan 1 }
+
+-- 
+-- WAN (Ethernet Over TDM) interfaces Table
+-- 
+
+ifWANTable  OBJECT-TYPE
+	SYNTAX SEQUENCE OF IfWANEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifWan 2 }
+
+ifWANEntry  OBJECT-TYPE
+	SYNTAX 	IfWANEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	INDEX { ifWANPortNumber }
+	::= { ifWANTable 1 }
+
+IfWANEntry ::= SEQUENCE {
+	ifWANPortNumber
+		INTEGER,
+	ifWANState
+		INTEGER,
+	ifWANLinkStatus
+		INTEGER,
+	ifWANFCSErrorCount
+		INTEGER,
+	ifWANRemoteLoopback
+		INTEGER,
+	ifWANLCPRxFault
+		INTEGER,
+	ifWANLCPTxFault
+		INTEGER,
+	ifWANVlanmode
+		INTEGER,
+	ifWANVLanTagId
+		INTEGER,
+	ifWANVLanPriority
+		INTEGER,
+	ifWANLinkDownThresh
+		INTEGER,
+	ifWANLinkUpThresh
+		INTEGER,
+	ifWANFrameMode
+		INTEGER
+}
+
+ifWANPortNumber  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"WAN port number"
+	::= { ifWANEntry 1 }
+
+ifWANState  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		enabled (1),
+		disabled (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The state of this physical fibre port."
+	::= { ifWANEntry 2 }
+
+ifWANLinkStatus  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		active (1),
+		inactive (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Current Loss of Signal status."
+	::= { ifWANEntry 3 }
+
+ifWANFCSErrorCount  OBJECT-TYPE
+	SYNTAX     INTEGER (0..1)
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Frames received with FCS errors"
+	::= { ifWANEntry 4 }
+
+ifWANRemoteLoopback  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		looped (1),
+		none (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Actual loop back status."
+	::= { ifWANEntry 5 }
+
+ifWANLCPRxFault  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		active (1),
+		inactive (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifWANEntry 6 }
+
+ifWANLCPTxFault  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		active (1),
+		inactive (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifWANEntry 7 }
+
+ifWANVlanmode  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		access (1),
+		trunk (2),
+		filtrunk (3),
+		none (4),
+		portBased (5)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the VLAN mode of this port."
+	::= { ifWANEntry 8 }
+
+ifWANVLanTagId  OBJECT-TYPE
+	SYNTAX     INTEGER (1..4095)
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Default vlan id to be assigned to this port."
+	::= { ifWANEntry 9 }
+
+ifWANVLanPriority  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		lo (1),
+		med (2),
+		hi (3)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Default vlan priority to be assigned to this port."
+	::= { ifWANEntry 10 }
+
+ifWANLinkDownThresh  OBJECT-TYPE
+	SYNTAX     INTEGER (1|10|50|100|250)
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Seconds with errors before dequalifying port and raising a fault."
+	::= { ifWANEntry 11 }
+
+ifWANLinkUpThresh  OBJECT-TYPE
+	SYNTAX     INTEGER (1|10|50|100|250)
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Seconds with no errors before qualifying port as active."
+	::= { ifWANEntry 12 }
+
+ifWANFrameMode  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		mlppp (1),
+		hdlc (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Seconds with no errors before qualifying port as active."
+	::= { ifWANEntry 13 }
+
+-- 
+-- C3794 Interfaces
+-- 
+
+ifC3794              OBJECT IDENTIFIER ::= { interface 4 }
+
+ifC3794Number  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifC3794 1 }
+
+-- 
+-- C3794 interfaces Table
+-- 
+
+ifC3794Table  OBJECT-TYPE
+	SYNTAX SEQUENCE OF IfC3794Entry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifC3794 2 }
+
+ifC3794Entry  OBJECT-TYPE
+	SYNTAX 	IfC3794Entry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	INDEX { ifC3794PortNumber }
+	::= { ifC3794Table 1 }
+
+IfC3794Entry ::= SEQUENCE {
+	ifC3794PortNumber
+		INTEGER,
+	ifC3794State
+		INTEGER,
+	ifC3794PortName
+		DisplayString,
+	ifC3794DestPortName
+		DisplayString,
+	ifC3794ALS
+		INTEGER,
+	ifC3794TxPower
+		INTEGER,
+	ifC3794YellowAlarmState
+		INTEGER,
+	ifC3794SlipAlarmState
+		INTEGER,
+	ifC3794AisTsAlarmState
+		INTEGER,
+	ifC3794RxPowerAlarmThreashold
+		INTEGER,
+	ifC3794LoopBackStatus
+		INTEGER,
+	ifC3794LoopBackTimeLeft
+		INTEGER,
+	ifC3794OpticalSignal
+		INTEGER,
+	ifC3794RxPower
+		INTEGER,
+	ifC3794TxRate
+		INTEGER,
+	ifC3794RxRate
+		INTEGER,
+	ifC3794AlarmLOS
+		INTEGER,
+	ifC3794AlarmAIS
+		INTEGER,
+	ifC3794AlarmTS
+		INTEGER,
+	ifC3794AlarmYellow
+		INTEGER,
+	ifC3794AlarmSlip
+		INTEGER,
+	ifC3794TotalSlips
+		INTEGER,
+	ifC3794RxJitter
+		INTEGER,
+	ifC3794MaxVeP
+		INTEGER,
+	ifC3794MaxVeN
+		INTEGER,
+	ifC3794EFS
+		INTEGER,
+	ifC3794AvailS
+		INTEGER,
+	ifC3794ES
+		INTEGER,
+	ifC3794SES
+		INTEGER,
+	ifC3794UAS
+		INTEGER,
+	ifC3794BER
+		DisplayString,
+	ifC3794LofCounter
+		INTEGER
+}
+
+ifC3794PortNumber  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"C3794 port number"
+	::= { ifC3794Entry 1 }
+
+ifC3794State  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		enabled (1),
+		disabled (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The state of this c3794 port."
+	::= { ifC3794Entry 2 }
+
+ifC3794PortName  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(1..31))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"User assigned name of the port"
+	::= { ifC3794Entry 3 }
+
+ifC3794DestPortName  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(1..31))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"User assigned name of the destination port"
+	::= { ifC3794Entry 4 }
+
+ifC3794ALS  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		auto (1),
+		off (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"ALS mode of this C3794 port."
+	::= { ifC3794Entry 5 }
+
+ifC3794TxPower  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Tx Power Level of this port"
+	::= { ifC3794Entry 6 }
+
+ifC3794YellowAlarmState  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		normal (1),
+		forceon (2),
+		forceoff (3)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Control mode of this port yellow alarm"
+	::= { ifC3794Entry 7 }
+
+ifC3794SlipAlarmState  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		enable (1),
+		disable (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Control mode of slip alarm"
+	::= { ifC3794Entry 8 }
+
+ifC3794AisTsAlarmState  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		enable (1),
+		disable (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Control mode of AIS and TS alarm"
+	::= { ifC3794Entry 9 }
+
+ifC3794RxPowerAlarmThreashold  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Control state of Rx Power Alarm"
+	::= { ifC3794Entry 10 }
+
+ifC3794LoopBackStatus  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		lineLoop (1),
+		none (2),
+		equipLoop (3),
+		optLoop (4)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Actual loopback status"
+	::= { ifC3794Entry 11 }
+
+ifC3794LoopBackTimeLeft  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Time in Minutes till Loopback times out.
+		Zero means no loopbacks."
+	::= { ifC3794Entry 12 }
+
+ifC3794OpticalSignal  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		present (1),
+		none (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifC3794Entry 13 }
+
+ifC3794RxPower  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifC3794Entry 14 }
+
+ifC3794TxRate  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifC3794Entry 15 }
+
+ifC3794RxRate  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifC3794Entry 16 }
+
+ifC3794AlarmLOS  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		active (1),
+		inactive (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifC3794Entry 17 }
+
+ifC3794AlarmAIS  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		active (1),
+		inactive (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifC3794Entry 18 }
+
+ifC3794AlarmTS  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		active (1),
+		inactive (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifC3794Entry 19 }
+
+ifC3794AlarmYellow  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		active (1),
+		inactive (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifC3794Entry 20 }
+
+ifC3794AlarmSlip  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		active (1),
+		inactive (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifC3794Entry 21 }
+
+ifC3794TotalSlips  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifC3794Entry 22 }
+
+ifC3794RxJitter  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifC3794Entry 23 }
+
+ifC3794MaxVeP  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifC3794Entry 24 }
+
+ifC3794MaxVeN  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifC3794Entry 25 }
+
+ifC3794EFS  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Error Free Seconds counter"
+	::= { ifC3794Entry 26 }
+
+ifC3794AvailS  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Available Seconds counter"
+	::= { ifC3794Entry 27 }
+
+ifC3794ES  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Error Seconds counter"
+	::= { ifC3794Entry 28 }
+
+ifC3794SES  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Severely Errored Seconds"
+	::= { ifC3794Entry 29 }
+
+ifC3794UAS  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Un Available Seconds"
+	::= { ifC3794Entry 30 }
+
+ifC3794BER  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(16))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Bit Error Rate"
+	::= { ifC3794Entry 31 }
+
+ifC3794LofCounter  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"LOF Counter"
+	::= { ifC3794Entry 32 }
+
+-- LTE Interfaces
+-- 
+
+ifLTE                OBJECT IDENTIFIER ::= { interface 5 }
+
+ifLTENumber  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifLTE 1 }
+
+-- WWAN interfaces Table
+-- 
+
+ifWWANTable  OBJECT-TYPE
+	SYNTAX SEQUENCE OF IfWWANEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifLTE 2 }
+
+ifWWANEntry  OBJECT-TYPE
+	SYNTAX 	IfWWANEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	INDEX { ifWWANPortNumber }
+	::= { ifWWANTable 1 }
+
+IfWWANEntry ::= SEQUENCE {
+	ifWWANPortNumber
+		INTEGER,
+	ifWWANState
+		INTEGER,
+	ifWWANSimpin
+		INTEGER,
+	ifWWANPin
+		INTEGER,
+	ifWWANMode
+		INTEGER,
+	ifWWANUmtsBand
+		INTEGER,
+	ifWWANLteBand
+		INTEGER,
+	ifWWANAlarmActive
+		INTEGER,
+	ifWWANAlarmClear
+		INTEGER,
+	ifWWANKeepaliveIP
+		IpAddress,
+	ifWWANTimeout
+		INTEGER,
+	ifWWANApnNum
+		INTEGER,
+	ifWWANLinkStatus
+		INTEGER,
+	ifWWANUptime
+		INTEGER,
+	ifWWANIMEI
+		DisplayString,
+	ifWWANSimMissed
+		TruthValue,
+	ifWWANIMSI
+		DisplayString,
+	ifWWANICCID
+		DisplayString,
+	ifWWANRegisteredStatus
+		DisplayString,
+	ifWWANServiceName
+		DisplayString,
+	ifWWANRadioTechnology
+		DisplayString,
+	ifWWANMCC
+		INTEGER,
+	ifWWANMNC
+		INTEGER,
+	ifWWANUmtsBandStatus
+		INTEGER,
+	ifWWANUmtsCellId
+		INTEGER,
+	ifWWANUmtsRxSignal
+		DisplayString,
+	ifWWANLteBandStatus
+		INTEGER,
+	ifWWANLteCellID
+		INTEGER,
+	ifWWANLteRRC
+		DisplayString,
+	ifWWANLteSNR
+		DisplayString,
+	ifWWANLteRSRP
+		DisplayString,
+	ifWWANLteRSRQ
+		DisplayString,
+	ifWWANLteCQI
+		INTEGER,
+	ifWWANRSSI
+		INTEGER,
+	ifWWANQuality
+		INTEGER,
+	ifWWANRxBytes
+		INTEGER,
+	ifWWANRxPackets
+		INTEGER,
+	ifWWANTxBytes
+		INTEGER,
+	ifWWANTxPackets
+		INTEGER,
+	ifWWANUmtsRxSignalInt
+		INTEGER,
+	ifWWANLteSNRInt
+		INTEGER,
+	ifWWANLteRSRPInt
+		INTEGER,
+	ifWWANLteRSRQInt
+		INTEGER,
+	ifWWANMCCText
+		DisplayString,
+	ifWWANMNCText
+		DisplayString
+}
+
+ifWWANPortNumber  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"WWAN port number"
+	::= { ifWWANEntry 1 }
+
+ifWWANState  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		enabled (1),
+		disabled (2)
+	}
+	ACCESS     read-write
+	STATUS     mandatory
+	DESCRIPTION 
+		"The state of this WWAN port."
+	::= { ifWWANEntry 2 }
+
+ifWWANSimpin  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		enable (1),
+		disable (2)
+	}
+	ACCESS     read-write
+	STATUS     mandatory
+	DESCRIPTION 
+		"Enable/disable SIM PIN"
+	::= { ifWWANEntry 3 }
+
+ifWWANPin  OBJECT-TYPE
+	SYNTAX     INTEGER (1..9999)
+	ACCESS     read-write
+	STATUS     mandatory
+	DESCRIPTION 
+		"Pin number"
+	::= { ifWWANEntry 4 }
+
+ifWWANMode  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		gsm (0),
+		gsmumts (1),
+		umts (2),
+		lte (3),
+		lteumtsgsm (4),
+		ltegsm (5),
+		lteumts (6)
+	}
+	ACCESS     read-write
+	STATUS     mandatory
+	DESCRIPTION 
+		"mode of this LTE port."
+	::= { ifWWANEntry 5 }
+
+ifWWANUmtsBand  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		all (0),
+		b850 (2),
+		b900 (3),
+		b1900 (5),
+		b2100 (6)
+	}
+	ACCESS     read-write
+	STATUS     mandatory
+	DESCRIPTION 
+		"UMTS band"
+	::= { ifWWANEntry 6 }
+
+ifWWANLteBand  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		all (0),
+		b28 (1),
+		b5 (2),
+		b8 (3),
+		b3 (4),
+		b1 (6),
+		b7 (7)
+	}
+	ACCESS     read-write
+	STATUS     mandatory
+	DESCRIPTION 
+		"LTE Band"
+	::= { ifWWANEntry 7 }
+
+ifWWANAlarmActive  OBJECT-TYPE
+	SYNTAX     INTEGER (-140..-25)
+	ACCESS     read-write
+	STATUS     mandatory
+	DESCRIPTION 
+		"Alarm Active Threshold"
+	::= { ifWWANEntry 8 }
+
+ifWWANAlarmClear  OBJECT-TYPE
+	SYNTAX     INTEGER (-140..-25)
+	ACCESS     read-write
+	STATUS     mandatory
+	DESCRIPTION 
+		"Alarm Clear Threshold"
+	::= { ifWWANEntry 9 }
+
+ifWWANKeepaliveIP  OBJECT-TYPE
+	SYNTAX     IpAddress
+	ACCESS     read-write
+	STATUS     mandatory
+	DESCRIPTION 
+		"Keep alive IP address"
+	::= { ifWWANEntry 10 }
+
+-- Timeout value in seconds
+
+ifWWANTimeout  OBJECT-TYPE
+	SYNTAX     INTEGER (10..1440)
+	ACCESS     read-write
+	STATUS     mandatory
+	DESCRIPTION 
+		"Timeout in minutes"
+	::= { ifWWANEntry 11 }
+
+ifWWANApnNum  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifWWANEntry 12 }
+
+ifWWANLinkStatus  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		active (1),
+		inactive (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"WWAN link status"
+	::= { ifWWANEntry 13 }
+
+ifWWANUptime  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The time in seconds since the WWAN port was active"
+	::= { ifWWANEntry 14 }
+
+ifWWANIMEI  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(0..32))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"IMEI String"
+	::= { ifWWANEntry 15 }
+
+ifWWANSimMissed  OBJECT-TYPE
+	SYNTAX     TruthValue
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifWWANEntry 16 }
+
+ifWWANIMSI  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(0..32))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifWWANEntry 17 }
+
+ifWWANICCID  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(0..32))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifWWANEntry 18 }
+
+ifWWANRegisteredStatus  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(0..32))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifWWANEntry 19 }
+
+ifWWANServiceName  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(0..32))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifWWANEntry 20 }
+
+ifWWANRadioTechnology  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(0..32))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifWWANEntry 21 }
+
+ifWWANMCC  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifWWANEntry 22 }
+
+ifWWANMNC  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifWWANEntry 23 }
+
+ifWWANUmtsBandStatus  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifWWANEntry 24 }
+
+ifWWANUmtsCellId  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifWWANEntry 25 }
+
+ifWWANUmtsRxSignal  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(0..32))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifWWANEntry 26 }
+
+ifWWANLteBandStatus  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifWWANEntry 27 }
+
+ifWWANLteCellID  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifWWANEntry 28 }
+
+ifWWANLteRRC  OBJECT-TYPE
+	SYNTAX     DisplayString
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifWWANEntry 29 }
+
+ifWWANLteSNR  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(0..32))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"SNR value in string expression"
+	::= { ifWWANEntry 30 }
+
+ifWWANLteRSRP  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(0..32))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"RSRP value in string expression"
+	::= { ifWWANEntry 31 }
+
+ifWWANLteRSRQ  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(0..32))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"RSRQ value in string Expression"
+	::= { ifWWANEntry 32 }
+
+ifWWANLteCQI  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifWWANEntry 33 }
+
+ifWWANRSSI  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifWWANEntry 34 }
+
+ifWWANQuality  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifWWANEntry 35 }
+
+ifWWANRxBytes  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifWWANEntry 36 }
+
+ifWWANRxPackets  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifWWANEntry 37 }
+
+ifWWANTxBytes  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifWWANEntry 38 }
+
+ifWWANTxPackets  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifWWANEntry 39 }
+
+ifWWANUmtsRxSignalInt  OBJECT-TYPE
+	SYNTAX     INTEGER (-100..-25)
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Received Signal Strength in dBm"
+	::= { ifWWANEntry 40 }
+
+ifWWANLteSNRInt  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"SNR in unit of 0.01 dB"
+	::= { ifWWANEntry 41 }
+
+ifWWANLteRSRPInt  OBJECT-TYPE
+	SYNTAX     INTEGER (-140..-44)
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"RSRP in dBm"
+	::= { ifWWANEntry 42 }
+
+ifWWANLteRSRQInt  OBJECT-TYPE
+	SYNTAX     INTEGER (-195..-30)
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"RSRQ in 0.1dB"
+	::= { ifWWANEntry 43 }
+
+ifWWANMCCText  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(1..32))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifWWANEntry 44 }
+
+ifWWANMNCText  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(1..64))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifWWANEntry 45 }
+
+-- APN Table
+-- 
+
+ifAPNTable  OBJECT-TYPE
+	SYNTAX SEQUENCE OF IfAPNEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifLTE 3 }
+
+ifAPNEntry  OBJECT-TYPE
+	SYNTAX 	IfAPNEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	INDEX { ifAPNWwanPort, 
+		ifAPNPortNumber }
+	::= { ifAPNTable 1 }
+
+IfAPNEntry ::= SEQUENCE {
+	ifAPNWwanPort
+		INTEGER,
+	ifAPNPortNumber
+		INTEGER,
+	ifAPNState
+		INTEGER,
+	ifAPNName
+		DisplayString,
+	ifAPNNameAllocated
+		DisplayString,
+	ifAPNLinkStatus
+		INTEGER,
+	ifAPNUpTime
+		INTEGER,
+	ifAPNIpAddress
+		IpAddress,
+	ifAPNPrimaryDNS
+		IpAddress,
+	ifAPNSecondaryDNS
+		IpAddress,
+	ifAPNDefaultPDP
+		INTEGER,
+	ifAPNDefaultPDPQCI
+		INTEGER,
+	ifAPNDedicatedPDPNum
+		INTEGER,
+	ifAPNIpMask
+		IpAddress,
+	ifAPNIpGateway
+		IpAddress,
+	ifAPNTxPackets
+		INTEGER,
+	ifAPNRxPackets
+		INTEGER,
+	ifAPNRxErrors
+		INTEGER
+}
+
+ifAPNWwanPort  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"WWAN port number"
+	::= { ifAPNEntry 1 }
+
+ifAPNPortNumber  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifAPNEntry 2 }
+
+ifAPNState  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		enabled (1),
+		disabled (2)
+	}
+	ACCESS     read-write
+	STATUS     mandatory
+	DESCRIPTION 
+		"The state of APN port."
+	::= { ifAPNEntry 3 }
+
+ifAPNName  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(0..128))
+	ACCESS     read-write
+	STATUS     mandatory
+	DESCRIPTION 
+		"Configured APN Name"
+	::= { ifAPNEntry 4 }
+
+ifAPNNameAllocated  OBJECT-TYPE
+	SYNTAX     DisplayString
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"APN Name allocated in real-time"
+	::= { ifAPNEntry 5 }
+
+ifAPNLinkStatus  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		up (1),
+		down (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifAPNEntry 6 }
+
+ifAPNUpTime  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"time in seconds since the APN comes up"
+	::= { ifAPNEntry 7 }
+
+ifAPNIpAddress  OBJECT-TYPE
+	SYNTAX     IpAddress
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifAPNEntry 8 }
+
+ifAPNPrimaryDNS  OBJECT-TYPE
+	SYNTAX     IpAddress
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifAPNEntry 9 }
+
+ifAPNSecondaryDNS  OBJECT-TYPE
+	SYNTAX     IpAddress
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifAPNEntry 10 }
+
+ifAPNDefaultPDP  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifAPNEntry 11 }
+
+ifAPNDefaultPDPQCI  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifAPNEntry 12 }
+
+ifAPNDedicatedPDPNum  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifAPNEntry 13 }
+
+ifAPNIpMask  OBJECT-TYPE
+	SYNTAX     IpAddress
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifAPNEntry 14 }
+
+ifAPNIpGateway  OBJECT-TYPE
+	SYNTAX     IpAddress
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifAPNEntry 15 }
+
+ifAPNTxPackets  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the total number of frames transmitted
+		out of this port."
+	::= { ifAPNEntry 16 }
+
+ifAPNRxPackets  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the total number of frames received
+		out of this port."
+	::= { ifAPNEntry 17 }
+
+ifAPNRxErrors  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates the total number of frames received
+		in error at this port."
+	::= { ifAPNEntry 18 }
+
+-- Dedicated PDP Table
+-- 
+
+ifDedicatedPDPTable  OBJECT-TYPE
+	SYNTAX SEQUENCE OF IfDedicatedPDPEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifLTE 4 }
+
+ifDedicatedPDPEntry  OBJECT-TYPE
+	SYNTAX 	IfDedicatedPDPEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	INDEX { ifDedicatedPDPWwanPort, 
+		ifDedicatedPDPAPNPort, 
+		ifDedicatedPDPNo }
+	::= { ifDedicatedPDPTable 1 }
+
+IfDedicatedPDPEntry ::= SEQUENCE {
+	ifDedicatedPDPWwanPort
+		INTEGER,
+	ifDedicatedPDPAPNPort
+		INTEGER,
+	ifDedicatedPDPNo
+		INTEGER,
+	ifDedicatedPDPQCI
+		INTEGER
+}
+
+ifDedicatedPDPWwanPort  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"WWAN port number"
+	::= { ifDedicatedPDPEntry 1 }
+
+ifDedicatedPDPAPNPort  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifDedicatedPDPEntry 2 }
+
+ifDedicatedPDPNo  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The state of APN port."
+	::= { ifDedicatedPDPEntry 3 }
+
+ifDedicatedPDPQCI  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifDedicatedPDPEntry 4 }
+
+-- 
+-- SFP Information
+-- 
+
+sfpInfo              OBJECT IDENTIFIER ::= { interface 6 }
+
+-- 
+-- SFP Tables for Gig Ethernet interfaces
+-- 
+
+sfpGigTable  OBJECT-TYPE
+	SYNTAX SEQUENCE OF SfpGigEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		"A list of interface entries. The number of entries
+		is given by the value of ifGigNumber."
+	::= { sfpInfo 1 }
+
+sfpGigEntry  OBJECT-TYPE
+	SYNTAX 	SfpGigEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		"A list of interface entries. The number of entries
+		is given by the value of ifGigNumber."
+	INDEX { sfpGigPortNumber }
+	::= { sfpGigTable 1 }
+
+SfpGigEntry ::= SEQUENCE {
+	sfpGigPortNumber
+		INTEGER,
+	sfpGigModulePresent
+		TruthValue,
+	sfpGigSerialNo
+		DisplayString,
+	sfpGigPartNo
+		DisplayString,
+	sfpGigConnector
+		INTEGER,
+	sfpGigConnectorName
+		DisplayString,
+	sfpGigWavelength
+		INTEGER,
+	sfpGigDistance
+		INTEGER,
+	sfpGigTemperature
+		INTEGER,
+	sfpGigBiasCurrent
+		INTEGER,
+	sfpGigTxPower
+		INTEGER,
+	sfpGigRxPower
+		INTEGER
+}
+
+sfpGigPortNumber  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The gig ethernet port number."
+	::= { sfpGigEntry 1 }
+
+sfpGigModulePresent  OBJECT-TYPE
+	SYNTAX     TruthValue
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates whether SFP module is present."
+	::= { sfpGigEntry 2 }
+
+sfpGigSerialNo  OBJECT-TYPE
+	SYNTAX     DisplayString
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The serial number."
+	::= { sfpGigEntry 3 }
+
+sfpGigPartNo  OBJECT-TYPE
+	SYNTAX     DisplayString
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The part number."
+	::= { sfpGigEntry 4 }
+
+sfpGigConnector  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		unspecified (0),
+		sc (1),
+		copper1 (2),
+		copper2 (3),
+		bncTnc (4),
+		coaxialHeader (5),
+		fiberJack (6),
+		lc (7),
+		mt-RJ (8),
+		mu (9),
+		sg (10),
+		optPigtail (11),
+		mpoParallel (12),
+		hssdc (32),
+		copperpigtail (33),
+		rj45 (34)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"0: Unknown or unspecified,
+		         1: SC
+		         2: Fibre Channel Style 1 copper connector
+		         3: Fibre Channel Style 2 copper connector
+		         4: BNC/TNC
+		         5: Fibre Channel coaxial headers
+		         6: FiberJack
+		         7: LC
+		         8: MT-RJ
+		         9: MU
+		         10: SG
+		         11: Optical pigtail
+		         12: MPO Parallel Optic
+		         13-31: Unallocated
+		         32: HSSDC II
+		         33: Copper pigtail
+		         34: RJ45
+		         23-127: Unallocated
+		         128-255: Vendor specific"
+	::= { sfpGigEntry 5 }
+
+sfpGigConnectorName  OBJECT-TYPE
+	SYNTAX     DisplayString
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The connector type in string."
+	::= { sfpGigEntry 6 }
+
+sfpGigWavelength  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Wavelength in nm"
+	::= { sfpGigEntry 7 }
+
+sfpGigDistance  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Distance in km"
+	::= { sfpGigEntry 8 }
+
+sfpGigTemperature  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Temperature in Celsius degrees"
+	::= { sfpGigEntry 9 }
+
+sfpGigBiasCurrent  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Bia current in uA"
+	::= { sfpGigEntry 10 }
+
+sfpGigTxPower  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Transmit Power in 0.01 dBm"
+	::= { sfpGigEntry 11 }
+
+sfpGigRxPower  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Receive Power in 0.01 dBm"
+	::= { sfpGigEntry 12 }
+
+-- 
+-- SFP Tables for XGig Ethernet interfaces
+-- 
+
+sfpXGigTable  OBJECT-TYPE
+	SYNTAX SEQUENCE OF SfpXGigEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		"A list of interface entries. The number of entries
+		is given by the value of ifXGigNumber."
+	::= { sfpInfo 2 }
+
+sfpXGigEntry  OBJECT-TYPE
+	SYNTAX 	SfpXGigEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		"A list of interface entries. The number of entries
+		is given by the value of ifXGigNumber."
+	INDEX { sfpXGigPortNumber }
+	::= { sfpXGigTable 1 }
+
+SfpXGigEntry ::= SEQUENCE {
+	sfpXGigPortNumber
+		INTEGER,
+	sfpXGigModulePresent
+		TruthValue,
+	sfpXGigSerialNo
+		DisplayString,
+	sfpXGigPartNo
+		DisplayString,
+	sfpXGigConnector
+		INTEGER,
+	sfpXGigConnectorName
+		DisplayString,
+	sfpXGigWavelength
+		INTEGER,
+	sfpXGigDistance
+		INTEGER,
+	sfpXGigTemperature
+		INTEGER,
+	sfpXGigBiasCurrent
+		INTEGER,
+	sfpXGigTxPower
+		INTEGER,
+	sfpXGigRxPower
+		INTEGER
+}
+
+sfpXGigPortNumber  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The xgig ethernet port number."
+	::= { sfpXGigEntry 1 }
+
+sfpXGigModulePresent  OBJECT-TYPE
+	SYNTAX     TruthValue
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates whether SFP module is present."
+	::= { sfpXGigEntry 2 }
+
+sfpXGigSerialNo  OBJECT-TYPE
+	SYNTAX     DisplayString
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The serial number."
+	::= { sfpXGigEntry 3 }
+
+sfpXGigPartNo  OBJECT-TYPE
+	SYNTAX     DisplayString
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The part number."
+	::= { sfpXGigEntry 4 }
+
+sfpXGigConnector  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		unspecified (0),
+		sc (1),
+		copper1 (2),
+		copper2 (3),
+		bncTnc (4),
+		coaxialHeader (5),
+		fiberJack (6),
+		lc (7),
+		mt-RJ (8),
+		mu (9),
+		sg (10),
+		optPigtail (11),
+		mpoParallel (12),
+		hssdc (32),
+		copperpigtail (33),
+		rj45 (34)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"0: Unknown or unspecified,
+		         1: SC
+		         2: Fibre Channel Style 1 copper connector
+		         3: Fibre Channel Style 2 copper connector
+		         4: BNC/TNC
+		         5: Fibre Channel coaxial headers
+		         6: FiberJack
+		         7: LC
+		         8: MT-RJ
+		         9: MU
+		         10: SG
+		         11: Optical pigtail
+		         12: MPO Parallel Optic
+		         13-31: Unallocated
+		         32: HSSDC II
+		         33: Copper pigtail
+		         34: RJ45
+		         23-127: Unallocated
+		         128-255: Vendor specific"
+	::= { sfpXGigEntry 5 }
+
+sfpXGigConnectorName  OBJECT-TYPE
+	SYNTAX     DisplayString
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The connector type in string."
+	::= { sfpXGigEntry 6 }
+
+sfpXGigWavelength  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Wavelength in nm"
+	::= { sfpXGigEntry 7 }
+
+sfpXGigDistance  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Distance in km"
+	::= { sfpXGigEntry 8 }
+
+sfpXGigTemperature  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Temperature in Celsius degrees"
+	::= { sfpXGigEntry 9 }
+
+sfpXGigBiasCurrent  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Bia current in uA"
+	::= { sfpXGigEntry 10 }
+
+sfpXGigTxPower  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Transmit Power in 0.01 dBm"
+	::= { sfpXGigEntry 11 }
+
+sfpXGigRxPower  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Receive Power in 0.01 dBm"
+	::= { sfpXGigEntry 12 }
+
+-- 
+-- External Interface Information
+-- 
+
+ifExternal           OBJECT IDENTIFIER ::= { interface 7 }
+
+ifExtRelayNumber  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifExternal 1 }
+
+ifExtInputNumber  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifExternal 2 }
+
+ifExtOutputNumber  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifExternal 3 }
+
+ifExtTcpControlPort  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { ifExternal 4 }
+
+-- 
+-- ifExtInput Tables for external input interfaces
+-- 
+
+ifExtInputTable  OBJECT-TYPE
+	SYNTAX SEQUENCE OF IfExtInputEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		"A list of external input interface entries. The number of entries
+		is given by the value of ifExtInputNumber."
+	::= { ifExternal 5 }
+
+ifExtInputEntry  OBJECT-TYPE
+	SYNTAX 	IfExtInputEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		"A list of interface entries. The number of entries
+		is given by the value of ifExtInputNumber."
+	INDEX { ifExtInputPortNumber }
+	::= { ifExtInputTable 1 }
+
+IfExtInputEntry ::= SEQUENCE {
+	ifExtInputPortNumber
+		INTEGER,
+	ifExtInputType
+		INTEGER,
+	ifExtInputFunction
+		INTEGER,
+	ifExtInputAlarmSeverity
+		INTEGER,
+	ifExtInputAlarmPolarity
+		INTEGER,
+	ifExtInputName
+		DisplayString,
+	ifExtInputStatus
+		INTEGER,
+	ifExtInputAlarmStatus
+		INTEGER
+}
+
+ifExtInputPortNumber  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The external input port number."
+	::= { ifExtInputEntry 1 }
+
+ifExtInputType  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		digitalInput (1)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates external input port type."
+	::= { ifExtInputEntry 2 }
+
+ifExtInputFunction  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		monitor (1),
+		reboot (2)
+	}
+	ACCESS     read-write
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates external input port type."
+	::= { ifExtInputEntry 3 }
+
+ifExtInputAlarmSeverity  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		major (1),
+		minor (2),
+		off (3),
+		critical (4)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates external input port alarm severity."
+	::= { ifExtInputEntry 4 }
+
+ifExtInputAlarmPolarity  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		close (1),
+		open (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates external input port polarity to trigger alarm."
+	::= { ifExtInputEntry 5 }
+
+ifExtInputName  OBJECT-TYPE
+	SYNTAX     DisplayString
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The name of the external input port."
+	::= { ifExtInputEntry 6 }
+
+ifExtInputStatus  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		close (1),
+		open (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates current status of the external input port."
+	::= { ifExtInputEntry 7 }
+
+ifExtInputAlarmStatus  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		active (1),
+		inactive (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates current status of the external input port."
+	::= { ifExtInputEntry 8 }
+
+-- 
+-- ifExtOutput Tables for external output interfaces
+-- 
+
+ifExtOutputTable  OBJECT-TYPE
+	SYNTAX SEQUENCE OF IfExtOutputEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		"A list of external output interface entries. The number of entries
+		is given by the value of ifExtOutputNumber."
+	::= { ifExternal 6 }
+
+ifExtOutputEntry  OBJECT-TYPE
+	SYNTAX 	IfExtOutputEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		"A list of interface entries. The number of entries
+		is given by the value of ifExtOutputNumber."
+	INDEX { ifExtOutputPortNumber }
+	::= { ifExtOutputTable 1 }
+
+IfExtOutputEntry ::= SEQUENCE {
+	ifExtOutputPortNumber
+		INTEGER,
+	ifExtOutputType
+		INTEGER,
+	ifExtOutputFunction
+		INTEGER,
+	ifExtOutputName
+		DisplayString,
+	ifExtOutputStatus
+		INTEGER,
+	ifExtOutputToggleLeft
+		INTEGER,
+	ifExtOutputTcpCtrlLeft
+		INTEGER
+}
+
+ifExtOutputPortNumber  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The external output port number."
+	::= { ifExtOutputEntry 1 }
+
+ifExtOutputType  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		digitalOutput (1)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates external output port type."
+	::= { ifExtOutputEntry 2 }
+
+ifExtOutputFunction  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		off (1),
+		timepulse (2),
+		tcpcontrol (3),
+		close (4),
+		open (5)
+	}
+	ACCESS     read-write
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates external output port type."
+	::= { ifExtOutputEntry 3 }
+
+ifExtOutputName  OBJECT-TYPE
+	SYNTAX     DisplayString
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The name of the external output port."
+	::= { ifExtOutputEntry 4 }
+
+ifExtOutputStatus  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		close (1),
+		open (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates current status of the external output port."
+	::= { ifExtOutputEntry 5 }
+
+ifExtOutputToggleLeft  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"how long time in 10 miliseconds left to leave toggle status."
+	::= { ifExtOutputEntry 6 }
+
+ifExtOutputTcpCtrlLeft  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"how long time in 10 miliseconds left to leave tcp control status."
+	::= { ifExtOutputEntry 7 }
+
+-- 
+-- ifExtRelay Tables for external relay interfaces
+-- 
+
+ifExtRelayTable  OBJECT-TYPE
+	SYNTAX SEQUENCE OF IfExtRelayEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		"A list of external relay interface entries. The number of entries
+		is given by the value of ifExtRelayNumber."
+	::= { ifExternal 7 }
+
+ifExtRelayEntry  OBJECT-TYPE
+	SYNTAX 	IfExtRelayEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		"A list of interface entries. The number of entries
+		is given by the value of ifExtRelayNumber."
+	INDEX { ifExtRelayPortNumber }
+	::= { ifExtRelayTable 1 }
+
+IfExtRelayEntry ::= SEQUENCE {
+	ifExtRelayPortNumber
+		INTEGER,
+	ifExtRelayType
+		INTEGER,
+	ifExtRelayFunction
+		INTEGER,
+	ifExtRelayName
+		DisplayString,
+	ifExtRelayNCStatus
+		INTEGER,
+	ifExtRelayNOStatus
+		INTEGER,
+	ifExtRelayToggleLeft
+		INTEGER,
+	ifExtRelayTcpCtrlLeft
+		INTEGER
+}
+
+ifExtRelayPortNumber  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The external relay port number."
+	::= { ifExtRelayEntry 1 }
+
+ifExtRelayType  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		relay (1)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates external relay port type."
+	::= { ifExtRelayEntry 2 }
+
+ifExtRelayFunction  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		open (1),
+		alarm (2),
+		tcpcontrol (3),
+		close (4)
+	}
+	ACCESS     read-write
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates external relay port type."
+	::= { ifExtRelayEntry 3 }
+
+ifExtRelayName  OBJECT-TYPE
+	SYNTAX     DisplayString
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The name of the external relay port."
+	::= { ifExtRelayEntry 4 }
+
+ifExtRelayNCStatus  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		close (1),
+		open (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates current status of the external relay normal close port."
+	::= { ifExtRelayEntry 5 }
+
+ifExtRelayNOStatus  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		close (1),
+		open (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Indicates current status of the external relay normal open port."
+	::= { ifExtRelayEntry 6 }
+
+ifExtRelayToggleLeft  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"how long time in 10 miliseconds left to leave toggle status."
+	::= { ifExtRelayEntry 7 }
+
+ifExtRelayTcpCtrlLeft  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"how long time in 10 miliseconds left to leave tcp control status."
+	::= { ifExtRelayEntry 8 }
+
+-- 
+-- WAN Ports (Ethernet WAN to Service Provider)
+-- 
+
+wanPort              OBJECT IDENTIFIER ::= { interface 8 }
+
+wanPortNumber  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { wanPort 1 }
+
+-- 
+-- WAN Port Table
+-- 
+
+wanPortTable  OBJECT-TYPE
+	SYNTAX SEQUENCE OF WanPortEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	::= { wanPort 2 }
+
+wanPortEntry  OBJECT-TYPE
+	SYNTAX 	WanPortEntry
+	ACCESS     not-accessible
+	STATUS     mandatory
+	DESCRIPTION 
+		""
+	INDEX { wanPortIndex }
+	::= { wanPortTable 1 }
+
+WanPortEntry ::= SEQUENCE {
+	wanPortIndex
+		INTEGER,
+	wanPortState
+		INTEGER,
+	wanPortSnat
+		INTEGER,
+	wanPortName
+		DisplayString,
+	wanPortSelector
+		DisplayString,
+	wanPortProtocol
+		INTEGER,
+	wanPortUsername
+		DisplayString,
+	wanPortPappasswd
+		DisplayString,
+	wanPortChappasswd
+		DisplayString,
+	wanPortGateway
+		DisplayString,
+	wanPortPridns
+		DisplayString,
+	wanPortSecdns
+		DisplayString,
+	wanPortMtu
+		INTEGER,
+	wanPortKeepalive1
+		DisplayString,
+	wanPortKeepalive2
+		DisplayString,
+	wanPortInterval
+		INTEGER,
+	wanPortTimeout
+		INTEGER,
+	wanPortLcpInterval
+		INTEGER,
+	wanPortLcpFailure
+		INTEGER,
+	wanPortLinkStatus
+		INTEGER,
+	wanPortUptime
+		INTEGER,
+	wanPortDowntime
+		INTEGER,
+	wanPortActiveIpAddr
+		DisplayString,
+	wanPortActiveSNMask
+		DisplayString,
+	wanPortActiveGatewayAddr
+		DisplayString,
+	wanPortActivePriDns
+		DisplayString,
+	wanPortActiveSecDns
+		DisplayString,
+	wanPortMacAddress
+		DisplayString,
+	wanPortKeepalive1Status
+		DisplayString,
+	wanPortKeepalive2Status
+		DisplayString,
+	wanPortTxCounter
+		INTEGER,
+	wanPortRxCounter
+		INTEGER,
+	wanPortRxErrors
+		INTEGER,
+	wanPortValidTime
+		INTEGER
+}
+
+wanPortIndex  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"WAN port index"
+	::= { wanPortEntry 1 }
+
+wanPortState  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		enabled (1),
+		disabled (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The management state of this WAN port."
+	::= { wanPortEntry 2 }
+
+wanPortSnat  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		enabled (1),
+		disabled (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"The snat state of this WAN port."
+	::= { wanPortEntry 3 }
+
+wanPortName  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(1..31))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"User assigned name of the port"
+	::= { wanPortEntry 4 }
+
+wanPortSelector  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(1..31))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"ETH_(1..10)|APN_(1..4)|VID_(1..4095)|none to define physical port"
+	::= { wanPortEntry 5 }
+
+wanPortProtocol  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		static (1),
+		pppoe (2),
+		pppoa (3),
+		auto (4)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"This defines how the wan port get ipAddress, etc."
+	::= { wanPortEntry 6 }
+
+wanPortUsername  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(1..127))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Username for pppoe or pppoa connection"
+	::= { wanPortEntry 7 }
+
+wanPortPappasswd  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(1..127))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Pap password for pppoe or pppoa connection"
+	::= { wanPortEntry 8 }
+
+wanPortChappasswd  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(1..127))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Chap password for pppoe or pppoa connection"
+	::= { wanPortEntry 9 }
+
+wanPortGateway  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(1..15))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Gateway IP Address used for Ethernet or VLAN port"
+	::= { wanPortEntry 10 }
+
+wanPortPridns  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(1..15))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Primary DNS when need to configure"
+	::= { wanPortEntry 11 }
+
+wanPortSecdns  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(1..15))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Secondary DNS when need to configure"
+	::= { wanPortEntry 12 }
+
+wanPortMtu  OBJECT-TYPE
+	SYNTAX     INTEGER (1200..1500)
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"MTU size of this wan port"
+	::= { wanPortEntry 13 }
+
+wanPortKeepalive1  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(1..15))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"pridns|secdns|gwaddr|profile|ipaddr(1..15)|none"
+	::= { wanPortEntry 14 }
+
+wanPortKeepalive2  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(1..15))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"pridns|secdns|gwaddr|profile|ipaddr(1..15)|none"
+	::= { wanPortEntry 15 }
+
+wanPortInterval  OBJECT-TYPE
+	SYNTAX     INTEGER (1..60)
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"It defines keepalive check period in minutes"
+	::= { wanPortEntry 16 }
+
+wanPortTimeout  OBJECT-TYPE
+	SYNTAX     INTEGER (0..9999)
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"0 - don't reboot even if keepalive fails
+		 5..9999 - reboot system if keepalive fail
+		 for so long time in minutes"
+	::= { wanPortEntry 17 }
+
+wanPortLcpInterval  OBJECT-TYPE
+	SYNTAX     INTEGER (10..120)
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"lcp interval for pppoe or pppoa"
+	::= { wanPortEntry 18 }
+
+wanPortLcpFailure  OBJECT-TYPE
+	SYNTAX     INTEGER (3..10)
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"lcp failure for pppoe or pppoa"
+	::= { wanPortEntry 19 }
+
+wanPortLinkStatus  OBJECT-TYPE
+	SYNTAX     INTEGER {
+		active (1),
+		inactive (2)
+	}
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Current link status of WAN port."
+	::= { wanPortEntry 20 }
+
+wanPortUptime  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Last or current link UP time in seconds"
+	::= { wanPortEntry 21 }
+
+wanPortDowntime  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Last or current link DOWN time in seconds"
+	::= { wanPortEntry 22 }
+
+wanPortActiveIpAddr  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(1..15))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"the active ip address when wan is in UP status"
+	::= { wanPortEntry 23 }
+
+wanPortActiveSNMask  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(1..15))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"the active IP subnet mask when wan is in UP status"
+	::= { wanPortEntry 24 }
+
+wanPortActiveGatewayAddr  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(1..15))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"the active gateway address when wan is in UP status"
+	::= { wanPortEntry 25 }
+
+wanPortActivePriDns  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(1..15))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"the active primary DNS address when wan is in UP status"
+	::= { wanPortEntry 26 }
+
+wanPortActiveSecDns  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(1..15))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"the active secondary DNS address when wan is in UP status"
+	::= { wanPortEntry 27 }
+
+wanPortMacAddress  OBJECT-TYPE
+	SYNTAX     DisplayString (SIZE(1..17))
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"MAC address of this wan port"
+	::= { wanPortEntry 28 }
+
+wanPortKeepalive1Status  OBJECT-TYPE
+	SYNTAX     DisplayString
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Keepalive1 status if it is configured"
+	::= { wanPortEntry 29 }
+
+wanPortKeepalive2Status  OBJECT-TYPE
+	SYNTAX     DisplayString
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Keepalive2 status if it is configured"
+	::= { wanPortEntry 30 }
+
+wanPortTxCounter  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Packets transmited from this wan port"
+	::= { wanPortEntry 31 }
+
+wanPortRxCounter  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Packets received from this wan port"
+	::= { wanPortEntry 32 }
+
+wanPortRxErrors  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Errors received from this wan port"
+	::= { wanPortEntry 33 }
+
+wanPortValidTime  OBJECT-TYPE
+	SYNTAX     INTEGER
+	ACCESS     read-only
+	STATUS     mandatory
+	DESCRIPTION 
+		"Valid time in seconds of this wan port"
+	::= { wanPortEntry 34 }
+END
+
+
+-- This MIB was created using NuDesign Technologies' Visual MIBuilder (Ver 5.1).
+
