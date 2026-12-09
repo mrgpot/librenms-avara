@@ -16,7 +16,6 @@ foreach ($eth_cols as $idx => $row) {
     $admin = ((int) ($row[2] ?? 1) === 1) ? 'up' : 'down';
     $oper = ((int) ($row[12] ?? 2) === 1) ? 'up' : 'down';
 
-    // ifEthSpeedStatus (.14): 1 = 100Mbps, 3 = 1000Mbps, 2 = 10Mbps/Down, 0 = Down
     $speedCode = (int) ($row[14] ?? 0);
     $speed_mbps = match ($speedCode) {
         3 => 1000,
@@ -62,7 +61,6 @@ foreach ($wan_cols as $idx => $row) {
     $wanName = trim((string) ($row[4] ?? ''));
     $adminState = (int) ($row[2] ?? 2);
 
-    // Skip unconfigured WAN slots ("none" and disabled)
     if (($wanName === '' || strtolower($wanName) === 'none') && $adminState !== 1) {
         continue;
     }
@@ -82,6 +80,14 @@ foreach ($wan_cols as $idx => $row) {
     $ip = trim((string) ($row[23] ?? ''));
     if ($ip !== '' && $ip !== '0.0.0.0') {
         $aliasParts[] = "IP: {$ip}";
+    }
+    $gw = trim((string) ($row[25] ?? ''));
+    if ($gw !== '' && $gw !== '0.0.0.0') {
+        $aliasParts[] = "GW: {$gw}";
+    }
+    $dns = trim((string) ($row[26] ?? ''));
+    if ($dns !== '' && $dns !== '0.0.0.0') {
+        $aliasParts[] = "DNS: {$dns}";
     }
     $ka = trim((string) ($row[29] ?? ''));
     if ($ka !== '') {
@@ -124,8 +130,17 @@ foreach ($wwan_cols as $idx => $row) {
     if (!empty($row[45])) {
         $aliasParts[] = trim((string) $row[45]);
     }
+    if (isset($row[27]) && (int) $row[27] > 0) {
+        $aliasParts[] = 'Band ' . (int) $row[27];
+    }
     if (!empty($row[28])) {
         $aliasParts[] = 'Cell ' . trim((string) $row[28]);
+    }
+    if (!empty($row[15])) {
+        $aliasParts[] = 'IMEI: ' . trim((string) $row[15]);
+    }
+    if (!empty($row[18])) {
+        $aliasParts[] = 'ICCID: ' . trim((string) $row[18]);
     }
 
     $port_stats[$ifIndex] = [
