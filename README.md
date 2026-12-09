@@ -19,7 +19,7 @@ Native LibreNMS 26.11+ OS detection, cellular LTE telemetry, WAN interface mappi
 ## Production Deployment
 
 ### Option A: Docker Compose Production Server
-1. Copy or clone this repository onto the production host (e.g., `/opt/librenms-avara`).
+1. Extract or clone this repository onto the production host (e.g., `/opt/librenms-avara`).
 2. Add a `compose.override.yml` alongside your LibreNMS `compose.yml`:
    ```yaml
    services:
@@ -36,7 +36,7 @@ Native LibreNMS 26.11+ OS detection, cellular LTE telemetry, WAN interface mappi
 3. Recreate the containers (`docker compose up -d`). The startup hook runs automatically on every container boot and image upgrade.
 
 ### Option B: Bare-Metal / Linux VM Production Server (`/opt/librenms`)
-1. Copy or clone this repository onto the server (e.g., `/opt/librenms-avara`).
+1. Extract or clone this repository onto the server (e.g., `/opt/librenms-avara`).
 2. Run the installer as `root` or `librenms`:
    ```bash
    sudo bash /opt/librenms-avara/install.sh
