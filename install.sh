@@ -6,6 +6,7 @@ APP_DIR="${LIBRENMS_DIR:-/opt/librenms}"
 
 echo "Installing Avara OAP800 support from ${REPO_DIR} into ${APP_DIR}..."
 
+# Symlink MIBs, OS definitions, discovery scripts, and polling classes
 ln -sfn "${REPO_DIR}/mibs/avara" "${APP_DIR}/mibs/avara"
 ln -sfn "${REPO_DIR}/includes/definitions/avara.yaml" "${APP_DIR}/resources/definitions/os_detection/avara.yaml"
 ln -sfn "${REPO_DIR}/includes/definitions/discovery/avara.yaml" "${APP_DIR}/resources/definitions/os_discovery/avara.yaml"
@@ -15,8 +16,14 @@ ln -sfn "${REPO_DIR}/includes/discovery/sensors/count/avara.inc.php" "${APP_DIR}
 ln -sfn "${REPO_DIR}/includes/discovery/sensors/runtime/avara.inc.php" "${APP_DIR}/includes/discovery/sensors/runtime/avara.inc.php"
 ln -sfn "${REPO_DIR}/includes/polling/ports/os/avara.inc.php" "${APP_DIR}/includes/polling/ports/os/avara.inc.php"
 ln -sfn "${REPO_DIR}/LibreNMS/OS/Avara.php" "${APP_DIR}/LibreNMS/OS/Avara.php"
-cp -f "${REPO_DIR}/html/images/os/avara.png" "${APP_DIR}/html/images/os/avara.png" && chown librenms:librenms "${APP_DIR}/html/images/os/avara.png"
 
+# Copy avara.png directly so Nginx serves it cleanly without symlink owner issues
+if [ -f "${REPO_DIR}/html/images/os/avara.png" ]; then
+    cp -f "${REPO_DIR}/html/images/os/avara.png" "${APP_DIR}/html/images/os/avara.png"
+    chown librenms:librenms "${APP_DIR}/html/images/os/avara.png" 2>/dev/null || true
+fi
+
+# Inject port discovery hook into includes/discovery/ports.inc.php if not already present
 php -r '
     $f = $argv[1] . "/includes/discovery/ports.inc.php";
     $s = file_get_contents($f);
@@ -27,9 +34,9 @@ php -r '
     }
 ' "${APP_DIR}"
 
-# Composer autoload regeneration is not required for this startup-mounted integration.
-#composer dump-autoload --working-dir="${APP_DIR}" --no-interaction --quiet
-
-rm -f "${APP_DIR}/cache/os_defs.cache"
+# Refresh Composer autoloader and Laravel/LibreNMS caches
+composer dump-autoload --working-dir="${APP_DIR}" --no-interaction --quiet
+su -s /bin/bash librenms -c "php ${APP_DIR}/artisan optimize:clear --quiet" 2>/dev/null || true
+rm -f "${APP_DIR}/bootstrap/cache/os_defs.json" "${APP_DIR}/cache/os_defs.cache"
 
 echo "Avara OAP800 installation complete."
