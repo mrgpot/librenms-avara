@@ -15,7 +15,7 @@ ln -sfn "${REPO_DIR}/includes/discovery/sensors/count/avara.inc.php" "${APP_DIR}
 ln -sfn "${REPO_DIR}/includes/discovery/sensors/runtime/avara.inc.php" "${APP_DIR}/includes/discovery/sensors/runtime/avara.inc.php"
 ln -sfn "${REPO_DIR}/includes/polling/ports/os/avara.inc.php" "${APP_DIR}/includes/polling/ports/os/avara.inc.php"
 ln -sfn "${REPO_DIR}/LibreNMS/OS/Avara.php" "${APP_DIR}/LibreNMS/OS/Avara.php"
-ln -sfn "${REPO_DIR}/html/images/os/avara.png" "${APP_DIR}/html/images/os/avara.png"
+cp -f "${REPO_DIR}/html/images/os/avara.png" "${APP_DIR}/html/images/os/avara.png" && chown librenms:librenms "${APP_DIR}/html/images/os/avara.png"
 
 php -r '
     $f = $argv[1] . "/includes/discovery/ports.inc.php";
