@@ -26,7 +26,9 @@ php -r '
     }
 ' "${APP_DIR}"
 
-composer dump-autoload --working-dir="${APP_DIR}" --no-interaction --quiet
+# Composer autoload regeneration is not required for this startup-mounted integration.
+#composer dump-autoload --working-dir="${APP_DIR}" --no-interaction --quiet
+
 rm -f "${APP_DIR}/cache/os_defs.cache"
 
 echo "Avara OAP800 installation complete."
