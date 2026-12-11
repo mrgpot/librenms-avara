@@ -14,6 +14,12 @@ class Avara extends OS implements OSPolling
     {
         $deviceModel = $this->getDevice();
 
+        // Keep custom Avara OS icon intact across scheduled discovery runs
+        if ($deviceModel->icon !== 'avara.png') {
+            $deviceModel->icon = 'avara.png';
+            $deviceModel->save();
+        }
+
         // 1. Track active alarms table: .1.3.6.1.4.1.20138.6.2.1
         $alarmCols = [];
         foreach (\SnmpQuery::numeric()->walk('.1.3.6.1.4.1.20138.6.2.1')->values() as $oidKey => $val) {
@@ -96,6 +102,31 @@ class Avara extends OS implements OSPolling
             }
         }
 
+        // 4. Track current carrier and radio technology
+        $carrierRaw = trim((string) \SnmpQuery::numeric()->get('.1.3.6.1.4.1.20138.20.50.5.2.1.45.1')->value());
+        $technology = trim((string) \SnmpQuery::numeric()->get('.1.3.6.1.4.1.20138.20.50.5.2.1.21.1')->value());
+
+        $carrier = $carrierRaw;
+
+        if (stripos($carrierRaw, 'Vodafone') !== false) {
+            $carrier = 'Vodafone';
+        } elseif (
+            stripos($carrierRaw, 'Everyth') !== false ||
+            stripos($carrierRaw, 'T-Mobile') !== false ||
+            stripos($carrierRaw, 'EE') !== false
+        ) {
+            $carrier = 'EE';
+        } elseif (stripos($carrierRaw, 'O2') !== false) {
+            $carrier = 'O2';
+        } elseif (
+            stripos($carrierRaw, 'Hutchison') !== false ||
+            stripos($carrierRaw, 'Three') !== false
+        ) {
+            $carrier = 'Three';
+        }
+
+        $deviceModel->setAttrib('avara_carrier', $carrier);
+        $deviceModel->setAttrib('avara_radio_technology', $technology);
         $deviceModel->setAttrib('avara_wan_keepalive', json_encode($currentKa));
     }
 }

@@ -35,8 +35,8 @@ php -r '
 ' "${APP_DIR}"
 
 # Refresh Composer autoloader and Laravel/LibreNMS caches
-composer dump-autoload --working-dir="${APP_DIR}" --no-interaction --quiet
-su -s /bin/bash librenms -c "php ${APP_DIR}/artisan optimize:clear --quiet" 2>/dev/null || true
+# composer dump-autoload --working-dir="${APP_DIR}" --no-interaction --quiet
+# su -s /bin/bash librenms -c "php ${APP_DIR}/artisan optimize:clear --quiet" 2>/dev/null || true
 rm -f "${APP_DIR}/bootstrap/cache/os_defs.json" "${APP_DIR}/cache/os_defs.cache"
 
 echo "Avara OAP800 installation complete."
