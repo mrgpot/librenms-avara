@@ -1,7 +1,7 @@
 os: avara
 icon: avara
 text: 'Avara Technologies'
-type: wireless
+type: network
 group: avara
 mib_dir: avara
 over:

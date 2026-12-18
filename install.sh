@@ -23,6 +23,12 @@ if [ -f "${REPO_DIR}/html/images/os/avara.png" ]; then
     chown librenms:librenms "${APP_DIR}/html/images/os/avara.png" 2>/dev/null || true
 fi
 
+# Same for the logo version
+if [ -f "${REPO_DIR}/html/images/logos/avara.png" ]; then
+    cp -f "${REPO_DIR}/html/images/logos/avara.png" "${APP_DIR}/html/images/logos/avara.png"
+    chown librenms:librenms "${APP_DIR}/html/images/logos/avara.png" 2>/dev/null || true
+fi
+
 # Inject port discovery hook into includes/discovery/ports.inc.php if not already present
 php -r '
     $f = $argv[1] . "/includes/discovery/ports.inc.php";
