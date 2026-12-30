@@ -17,16 +17,16 @@ ln -sfn "${REPO_DIR}/includes/discovery/sensors/runtime/avara.inc.php" "${APP_DI
 ln -sfn "${REPO_DIR}/includes/polling/ports/os/avara.inc.php" "${APP_DIR}/includes/polling/ports/os/avara.inc.php"
 ln -sfn "${REPO_DIR}/LibreNMS/OS/Avara.php" "${APP_DIR}/LibreNMS/OS/Avara.php"
 
-# Copy avara.png directly so Nginx serves it cleanly without symlink owner issues
-if [ -f "${REPO_DIR}/html/images/os/avara.png" ]; then
-    cp -f "${REPO_DIR}/html/images/os/avara.png" "${APP_DIR}/html/images/os/avara.png"
-    chown librenms:librenms "${APP_DIR}/html/images/os/avara.png" 2>/dev/null || true
+# Copy avara.svg directly so Nginx serves it cleanly without symlink owner issues
+if [ -f "${REPO_DIR}/html/images/os/avara.svg" ]; then
+    cp -f "${REPO_DIR}/html/images/os/avara.svg" "${APP_DIR}/html/images/os/avara.svg"
+    chown librenms:librenms "${APP_DIR}/html/images/os/avara.svg" 2>/dev/null || true
 fi
 
 # Same for the logo version
-if [ -f "${REPO_DIR}/html/images/logos/avara.png" ]; then
-    cp -f "${REPO_DIR}/html/images/logos/avara.png" "${APP_DIR}/html/images/logos/avara.png"
-    chown librenms:librenms "${APP_DIR}/html/images/logos/avara.png" 2>/dev/null || true
+if [ -f "${REPO_DIR}/html/images/logos/avara.svg" ]; then
+    cp -f "${REPO_DIR}/html/images/logos/avara.svg" "${APP_DIR}/html/images/logos/avara.svg"
+    chown librenms:librenms "${APP_DIR}/html/images/logos/avara.svg" 2>/dev/null || true
 fi
 
 # Inject port discovery hook into includes/discovery/ports.inc.php if not already present

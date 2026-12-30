@@ -14,12 +14,6 @@ class Avara extends OS implements OSPolling
     {
         $deviceModel = $this->getDevice();
 
-        // Keep custom Avara OS icon intact across scheduled discovery runs
-        if ($deviceModel->icon !== 'avara.png') {
-            $deviceModel->icon = 'avara.png';
-            $deviceModel->save();
-        }
-
         // 1. Track active alarms table: .1.3.6.1.4.1.20138.6.2.1
         $alarmCols = [];
         foreach (\SnmpQuery::numeric()->walk('.1.3.6.1.4.1.20138.6.2.1')->values() as $oidKey => $val) {

@@ -120,10 +120,6 @@ foreach ($wan_cols as $idx => $row) {
     if ($dns !== '' && $dns !== '0.0.0.0') {
         $aliasParts[] = "DNS: {$dns}";
     }
-    $ka = trim((string) ($row[29] ?? ''));
-    if ($ka !== '') {
-        $aliasParts[] = "KA: {$ka}";
-    }
 
     $port_stats[$ifIndex] = [
         'ifName' => $label,
